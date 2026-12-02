@@ -286,6 +286,44 @@ html.mo{scrollbar-gutter:stable}
 .spec-grid div{background:#f4f7fc;padding:9px;border-radius:10px;font-size:.86rem}
 .starline{color:#c58b22;letter-spacing:2px}
 @media(max-width:620px){.spec-grid{grid-template-columns:1fr}}
+
+/* Transparent product photography: show the complete shoe, never crop it. */
+.card img{
+  object-fit:contain!important;
+  background:transparent!important;
+  padding:10px;
+}
+.ci img,.pl img{
+  object-fit:contain!important;
+  background:transparent!important;
+  padding:4px;
+}
+.pv>div>img:first-child{
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  max-height:420px;
+  object-fit:contain!important;
+  background:transparent!important;
+}
+.gallery-strip img{
+  object-fit:contain!important;
+  background:transparent!important;
+  padding:3px;
+}
+.policy-card>img{
+  object-fit:contain!important;
+  background:transparent!important;
+  padding:8px;
+}
+/* The animated hero shoe stays behind all copy and remains fully visible on phones. */
+#hs{z-index:6;pointer-events:none}
+#hsv img{object-fit:contain!important;max-width:none}
+@media(max-width:820px),(max-aspect-ratio:4/5){
+  #hero .vh,#hero .fl,#hero .rv,#hero .ar,#hero .cname,#hero .hcta{z-index:8}
+  #hs{z-index:6}
+  #hsv img{object-fit:contain!important}
+}
 </style>
 </head>
 <body>
@@ -399,8 +437,46 @@ async function loadStoreProducts(){
 }
 /* shop */
 let FAVS=new Set();
-async function syncFavorites(){const {data:{user}}=await sb.auth.getUser();if(!user){FAVS=new Set();return}const {data,error}=await sb.from('ts_product_favorites').select('product_id').eq('user_id',user.id);if(!error)FAVS=new Set((data||[]).map(x=>String(x.product_id)))}
-async function toggleFavorite(id,keep=false){const key=String(id),was=FAVS.has(key),{data:{user}}=await sb.auth.getUser();if(!user){toast('برای ذخیره علاقه‌مندی ابتدا وارد حساب شوید');return}const q=was?await sb.from('ts_product_favorites').delete().eq('user_id',user.id).eq('product_id',id):await sb.from('ts_product_favorites').upsert({user_id:user.id,product_id:id});if(q.error)return toast('ذخیره علاقه‌مندی ناموفق بود: '+q.error.message);was?FAVS.delete(key):FAVS.add(key);shop();toast(was?'از علاقه‌مندی حذف شد':'به علاقه‌مندی اضافه شد');if(keep)openP(id)}
+async function syncFavorites(){
+  try{
+    const auth=await sb.auth.getUser();
+    if(auth.error)throw auth.error;
+    const user=auth.data?.user;
+    if(!user){FAVS=new Set();return}
+    const {data,error}=await sb.from('ts_product_favorites').select('product_id').eq('user_id',user.id);
+    if(error)throw error;
+    FAVS=new Set((data||[]).map(x=>String(x.product_id)));
+  }catch(e){
+    FAVS=new Set();
+    console.error('Could not load favorites',e);
+    toast('دریافت علاقه‌مندی‌ها ناموفق بود');
+  }
+}
+async function toggleFavorite(id,keep=false){
+  const key=String(id),was=FAVS.has(key);
+  try{
+    const auth=await sb.auth.getUser();
+    if(auth.error)throw auth.error;
+    const user=auth.data?.user;
+    if(!user){toast('برای ذخیره علاقه‌مندی ابتدا وارد حساب شوید');return}
+    /* Use INSERT, not UPSERT: this table intentionally grants no UPDATE permission. */
+    const q=was
+      ?await sb.from('ts_product_favorites').delete().eq('user_id',user.id).eq('product_id',id)
+      :await sb.from('ts_product_favorites').insert({user_id:user.id,product_id:id});
+    if(q.error){
+      if(!was&&q.error.code==='23505'){FAVS.add(key)}
+      else throw q.error;
+    }else{
+      was?FAVS.delete(key):FAVS.add(key);
+    }
+    shop();
+    toast(was?'از علاقه‌مندی حذف شد':'به علاقه‌مندی اضافه شد');
+    if(keep)openP(id);
+  }catch(e){
+    console.error('Favorite operation failed',e);
+    toast('ذخیره علاقه‌مندی ناموفق بود: '+(e.message||'خطای سرور'));
+  }
+}
 function showFavorites(){const rows=P.filter(p=>FAVS.has(String(p.id)));M(`<h2>علاقه‌مندی‌های من</h2><div class="policy-grid">${rows.map(p=>`<article class="policy-card"><img src="${p.img}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px"><b>${E(p.name)}</b><p>${pr(p.price)}</p><button class="btn l s" onclick="openP('${p.id}')">مشاهده</button><button class="btn l s" onclick="toggleFavorite('${p.id}')">حذف</button></article>`).join('')||'<p>هنوز محصولی ذخیره نکرده‌اید.</p>'}</div>`)}
 function tabs(){$('#tabs').innerHTML=[['all','همه'],...Object.entries(CATS)].map(([k,v])=>`<button class="tab ${cat==k?'on':''}" onclick="cat='${k}';shop()">${v}</button>`).join('')+`<select onchange="SO=this.value;shop()"><option value="new">جدیدترین</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option></select>`;$('#tabs select').value=SO}
 function shop(){tabs();let l=P.filter(p=>(cat=='all'||p.cat==cat)&&(p.name+p.desc).includes(Q));
@@ -833,16 +909,20 @@ const $=s=>document.querySelector(s);
 const hs=$('#hs'),hv=$('#hsv'),secs=['#hero','#s2','#s3','#s4'].map($),hd=$('header'),shw=$('#shopw'),mq=$('#mq');
 const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=()=>innerWidth<820||innerWidth/innerHeight<.8;
-const AD=[[.5,.47,.38,4],[.36,.55,.40,-3],[.64,.51,.40,3],[.5,.56,.38,-2]],AM=[[.5,.50,.62,3],[.35,.54,.62,-4],[.65,.52,.62,4],[.5,.56,.62,-2]];
+const AD=[[.5,.47,.38,4],[.36,.55,.40,-3],[.64,.51,.40,3],[.5,.56,.38,-2]],AM=[[.50,.59,.46,2],[.27,.57,.44,-2],[.73,.57,.44,2],[.50,.59,.46,-1]];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 let AR=.6,cur=null,drag=0,last=performance.now(),st=last+250,ml=0,mo=0;
+window.addEventListener('hero-image-ready',e=>{const r=Number(e.detail&&e.detail.ratio);if(r>0&&Number.isFinite(r))AR=r});
 document.fonts.ready.then(()=>{ml=mq.getComputedTextLength()/5});
 function tg(){const y=scrollY,tp=secs.map(e=>e.offsetTop),an=mob()?AM:AD;let i=0;for(let j=1;j<3;j++)if(y>=tp[j])i=j;
 const raw=cl((cl((y-tp[i])/(tp[i+1]-tp[i]))-.04)/.68),k=raw*raw*raw*(raw*(raw*6-15)+10),a=an[i],b=an[i+1],p=a.map((v,n)=>v+(b[n]-v)*k);
 if(y>tp[3])p[1]-=(y-tp[3])/innerHeight;return p}
 function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;const p=tg();
 cur=cur?cur.map((v,n)=>v+(p[n]-v)*(1-Math.exp(-dt*3.9))):p.slice();
-const W=innerWidth,H=innerHeight,w=cur[2]*W,h=w*AR,it=red?1:cl((now-st)/750),rise=(1-eo(it))*H*.95;
+const W=innerWidth,H=innerHeight;
+let w=cur[2]*W;
+if(mob()&&AR>0)w=Math.min(w,(H*.27)/AR);
+const h=w*AR,it=red?1:cl((now-st)/750),rise=(1-eo(it))*H*.95;
 drag*=Math.exp(-dt*3.0);const sw=red?0:Math.sin(now/1000*1.1)*24;
 hs.style.width=w+'px';hs.style.opacity=now<st?0:1;
 hs.style.transform=`translate3d(${cur[0]*W-w/2}px,${cur[1]*H-h/2+rise}px,0) rotate(${cur[3]}deg)`;
@@ -869,7 +949,7 @@ tryImg(L);
 })();
 </script>
 <script>
-(async()=>{try{const {data,error}=await sb.from('ts_site_settings').select('setting_value').eq('setting_key','hero_image_url').maybeSingle();if(error)throw error;const url=data?.setting_value;if(url){const im=document.getElementById('shoeimg');im.onload=()=>{im.style.display='block';const svg=document.querySelector('#hsv svg');if(svg)svg.style.display='none';const c=document.getElementById('cname');if(c)c.style.display='none';im.style.objectFit='contain';};im.src=url;}}catch(e){console.warn('Supabase hero:',e.message)}})();
+(async()=>{try{const {data,error}=await sb.from('ts_site_settings').select('setting_value').eq('setting_key','hero_image_url').maybeSingle();if(error)throw error;const url=data?.setting_value;if(url){const im=document.getElementById('shoeimg');im.onload=()=>{im.style.display='block';const svg=document.querySelector('#hsv svg');if(svg)svg.style.display='none';const c=document.getElementById('cname');if(c)c.style.display='none';im.style.objectFit='contain';if(im.naturalWidth&&im.naturalHeight)window.dispatchEvent(new CustomEvent('hero-image-ready',{detail:{ratio:im.naturalHeight/im.naturalWidth}}));};im.src=url;}}catch(e){console.warn('Supabase hero:',e.message)}})();
 </script>
 </body>
 </html>
