@@ -1,11 +1,9 @@
-TABRIZ SHOSE — Update pack
-
-Files:
-- index.html: removes the featured price from the animated hero; adds customer support ticket submission and tracking.
-- admin.html: manager username login via the existing Supabase Edge Function; adds an admin ticket inbox with reply and status management.
-- support-tickets.sql: database migration. It has already been applied to the connected Supabase project.
-
-Upload index.html and admin.html to the ROOT of the GitHub Pages repository, replacing the existing files. Keep verify.html and existing images/assets unchanged. Do NOT upload Tabriz-Shose-Create-Manager.html again.
-
-Instagram and direct support links are intentionally hidden until the exact Instagram username and support Telegram username are supplied.
-Customer ticket submission requires phone OTP sign-in. Tickets are stored in Supabase with RLS: customers see only their own tickets; admins can read and reply to all tickets.
+این بسته شامل index.html و admin.html است.
+در GitHub Pages هر دو فایل را در ریشه مخزن جایگزین کنید. verify.html و تصاویر را نگه دارید.
+امکانات پنل:
+- کارت بانکی: افزودن، فعال/غیرفعال‌کردن و حذف
+- تنظیم لینک اینستاگرام و پشتیبانی و نمایش آن‌ها در فوتر سایت
+- مشاهده سفارش‌های جدول Supabase، مشاهده امن رسید، تأیید/رد و تغییر وضعیت
+- مدیریت تیکت‌ها و پاسخ به مشتری
+سیاست‌های دسترسی Supabase اعمال شده‌اند.
+نکته مهم: این پنل سفارش‌های موجود در ts_store_orders را مدیریت می‌کند. نسخه فعلی فروشگاه که بعضی سفارش‌ها و محصولاتش را در localStorage نگه می‌دارد، هنوز به‌طور کامل به جدول‌های فروشگاه مهاجرت نکرده؛ بنابراین سفارش‌های قدیمی مرورگر خودکار در این فهرست ظاهر نمی‌شوند. پرداخت واقعی و ثبت رسید مشتری باید در مرحله بعد به RPC و فضای ذخیره‌سازی خصوصی متصل شود.

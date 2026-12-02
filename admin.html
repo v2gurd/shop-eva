@@ -104,7 +104,7 @@ th{background:#f4f7fc;color:var(--br2);font-weight:600}
 </head>
 <body>
 <div id="adm"><div class="ah"><b>پنل مدیریت Tabriz Shose</b>
-<button class="btn g s" onclick="at('o')">سفارش‌ها</button><button class="btn g s" onclick="at('p')">محصولات</button><button class="btn g s" onclick="at('u')">کاربران</button><button class="btn g s" onclick="at('t')">تیکت‌ها</button><button class="btn g s" onclick="at('s')">تنظیمات</button>
+<button class="btn g s" onclick="at('o')">سفارش‌ها</button><button class="btn g s" onclick="at('p')">محصولات</button><button class="btn g s" onclick="at('u')">کاربران</button><button class="btn g s" onclick="at('t')">تیکت‌ها</button><button class="btn g s" onclick="at('c')">کارت‌های بانکی</button><button class="btn g s" onclick="at('s')">تنظیمات</button>
 <a class="btn l s" href="index.html" style="text-decoration:none">مشاهده سایت</a><button class="btn l s" onclick="admOut()">خروج</button></div><div class="ac" id="ab"></div></div>
 <div id="lg" style="text-align:center;padding:90px 16px"><h2 style="color:var(--br)">پنل مدیریت Tabriz Shose</h2><p style="color:var(--mu);margin:8px 0 18px">ورود فقط برای مدیر فروشگاه</p><button class="btn" onclick="admLogin()">ورود به پنل</button></div>
 <div id="ov" onclick="if(event.target==this)closeM()"><div id="md"></div></div>
@@ -156,12 +156,151 @@ async function admGo(){
 const admOpen=()=>{$('#lg').style.display='none';$('#adm').classList.add('on');at(tab)};
 async function admOut(){await sb.auth.signOut();$('#adm').classList.remove('on');location.reload()};
 function at(t){tab=t;const b=$('#ab');
-if(t=='o'){b.innerHTML=`<h2>سفارش‌ها (${fa(O.length)})</h2><div style="margin-top:12px">${[...O].reverse().map(o=>`<div class="ord"><div class="row"><b>${o.id}</b><small>${o.date}</small><span>${E(o.name)} · ${E(o.phone)}</span><b class="pr" style="margin-right:auto">${pr(o.total)}</b></div><p style="font-size:.85rem;color:var(--mu)">${E(o.city)}، ${E(o.addr)}<br>${o.items.map(i=>E(i.name)+(i.s?' (سایز '+fa(i.s)+')':'')+(i.c?' '+E(i.c):'')+' ×'+fa(i.q)).join(' | ')}</p><div class="row"><select class="f" style="width:auto;margin:0" onchange="os('${o.id}',this.value)">${STS.map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn l s" onclick="M(inv(O.find(x=>x.id=='${o.id}')))">مشاهده فاکتور</button><button class="btn r s" onclick="od('${o.id}')">حذف</button></div></div>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی ثبت نشده است.</p>'}</div>`}
+if(t=='o'){loadStoreOrders()}
 else if(t=='p'){b.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>محصولات (${fa(P.length)})</h2><button class="btn g" onclick="pf()">+ محصول جدید</button></div>${P.map(p=>`<div class="pl"><img src="${p.img}"><div><b>${E(p.name)}</b><br><small>${CATS[p.cat]} · ${pr(p.price)} · ${avail(p)?'موجود':'ناموجود'}</small></div><button class="btn l s" onclick="pf('${p.id}')">ویرایش</button><button class="btn r s" onclick="pd('${p.id}')">حذف</button></div>`).join('')}`}
 else if(t=='t'){loadTickets()}
 else if(t=='u'){const U=ld('ts_users',[]);b.innerHTML=`<h2>کاربران (${fa(U.length)})</h2><div style="margin-top:12px">${U.map(u=>`<div class="pl"><div><b dir="ltr">${E(u.id)}</b><br><small>${u.kind=='email'?'ایمیل':'موبایل'} · ${E(u.created||'')} · سفارش: ${fa(O.filter(o=>o.uid==u.id).length)}</small></div><button class="btn r s" onclick="ud('${E(u.id)}')">حذف</button></div>`).join('')||'<p style="color:var(--mu)">هنوز کاربری ثبت‌نام نکرده است.</p>'}</div>`}
-else{b.innerHTML=`<h2>تنظیمات</h2><div style="max-width:520px;margin-top:12px"><span class="lb">تصویر اصلی هدر سایت</span><p style="font-size:.85rem;color:var(--mu)">تصویر انتخابی در فضای ابری Supabase ذخیره و در هدر سایت نمایش داده می‌شود.</p><div class="row"><input type="file" id="heroFile" accept="image/png,image/jpeg,image/webp"><button class="btn g s" onclick="uploadHero()">آپلود تصویر هدر</button></div><div id="heroStatus" style="font-size:.85rem;margin:8px 0"></div><span class="lb" style="margin-top:22px">تغییر رمز مدیر</span><p style="font-size:.85rem;color:var(--mu)">رمز مدیر از بخش Authentication در Supabase تغییر می‌کند.</p>
-<span class="lb" style="margin-top:22px">پشتیبان‌گیری از اطلاعات</span><p style="font-size:.85rem;color:var(--mu)">اطلاعات در مرورگر ذخیره می‌شود؛ برای انتقال به دستگاه دیگر فایل پشتیبان بگیرید.</p><div class="row"><button class="btn l s" onclick="ex()">دریافت فایل پشتیبان</button><label class="btn l s">بازیابی از فایل<input type="file" accept=".json" hidden onchange="im(this.files[0])"></label></div></div>`}}
+else if(t=='c'){loadPaymentCards()}
+else{b.innerHTML=`<h2>تنظیمات فروشگاه</h2>
+<div style="max-width:620px;margin-top:14px">
+  <span class="lb">لینک اینستاگرام فروشگاه</span>
+  <input class="f" id="storeInstagram" dir="ltr" placeholder="https://instagram.com/username">
+  <span class="lb">لینک پشتیبانی (تلگرام، واتساپ یا سایت)</span>
+  <input class="f" id="storeSupport" dir="ltr" placeholder="https://t.me/username">
+  <button class="btn g" onclick="saveStoreLinks()">ذخیره لینک‌ها</button>
+  <div id="linksStatus" style="font-size:.85rem;margin:8px 0"></div>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:22px 0">
+  <span class="lb">تصویر اصلی هدر سایت</span>
+  <p style="font-size:.85rem;color:var(--mu)">تصویر انتخابی در فضای ابری Supabase ذخیره می‌شود.</p>
+  <div class="row"><input type="file" id="heroFile" accept="image/png,image/jpeg,image/webp"><button class="btn g s" onclick="uploadHero()">آپلود تصویر هدر</button></div>
+  <div id="heroStatus" style="font-size:.85rem;margin:8px 0"></div>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:22px 0">
+  <span class="lb">پشتیبان‌گیری از اطلاعات قدیمی مرورگر</span>
+  <div class="row"><button class="btn l s" onclick="ex()">دریافت فایل پشتیبان</button><label class="btn l s">بازیابی از فایل<input type="file" accept=".json" hidden onchange="im(this.files[0])"></label></div>
+</div>`;loadStoreLinks()}}
+
+
+/* Payment cards are stored in Supabase; only admins can manage them. */
+async function loadPaymentCards(){
+ const b=$('#ab');b.innerHTML='<h2>کارت‌های بانکی</h2><p style="color:var(--mu)">در حال دریافت...</p>';
+ try{
+  const {data,error}=await sb.from('ts_payment_cards').select('*').order('created_at',{ascending:false});
+  if(error)throw error;
+  b.innerHTML=`<div class="row" style="justify-content:space-between"><h2>کارت‌های بانکی</h2><button class="btn g s" onclick="newPaymentCard()">+ افزودن کارت</button></div>
+  <p style="color:var(--mu);margin:8px 0 14px">کارت فعال برای پرداخت سفارش‌های جدید استفاده می‌شود. کارت‌های قبلی سفارش‌ها تغییر نمی‌کنند.</p>
+  ${(data||[]).map(c=>`<article class="ord">
+    <b dir="ltr">${E(c.card_number)}</b><p>${E(c.holder_name)} · ${E(c.bank_name||'')}</p>
+    <small>${E(c.note||'')}</small>
+    <div class="row" style="margin-top:10px">
+      <span class="badge" style="position:static">${c.active?'فعال':'غیرفعال'}</span>
+      <button class="btn l s" onclick="togglePaymentCard('${c.id}',${!c.active})">${c.active?'غیرفعال‌کردن':'فعال‌کردن'}</button>
+      <button class="btn r s" onclick="deletePaymentCard('${c.id}')">حذف</button>
+    </div>
+  </article>`).join('')||'<p style="color:var(--mu)">هنوز کارتی ثبت نشده است.</p>'}`;
+ }catch(e){b.innerHTML='<h2>کارت‌های بانکی</h2><p style="color:var(--no)">خطا: '+E(e.message)+'</p>'}
+}
+function newPaymentCard(){
+ M(`<h2>افزودن کارت بانکی</h2>
+ <input class="f" id="pcNumber" dir="ltr" inputmode="numeric" maxlength="19" placeholder="شماره کارت ۱۶ رقمی">
+ <input class="f" id="pcHolder" placeholder="نام صاحب کارت">
+ <input class="f" id="pcBank" placeholder="نام بانک">
+ <input class="f" id="pcNote" placeholder="توضیح (اختیاری)">
+ <button class="btn g" onclick="savePaymentCard()">ذخیره کارت</button>`);
+}
+async function savePaymentCard(){
+ const card_number=$('#pcNumber').value.replace(/\D/g,''),holder_name=$('#pcHolder').value.trim(),bank_name=$('#pcBank').value.trim(),note=$('#pcNote').value.trim();
+ if(card_number.length!==16)return toast('شماره کارت باید ۱۶ رقم باشد');
+ if(holder_name.length<3)return toast('نام صاحب کارت را وارد کنید');
+ try{
+  const {data:existing,error:readError}=await sb.from('ts_payment_cards').select('id').eq('active',true);
+  if(readError)throw readError;
+  const {error}=await sb.from('ts_payment_cards').insert({card_number,holder_name,bank_name,note,active:!existing?.length});
+  if(error)throw error;
+  closeM();toast('کارت ذخیره شد');loadPaymentCards();
+ }catch(e){toast('ذخیره کارت ناموفق بود: '+e.message)}
+}
+async function togglePaymentCard(id,active){
+ try{
+  if(active){
+   const {error:offError}=await sb.from('ts_payment_cards').update({active:false}).eq('active',true);
+   if(offError)throw offError;
+  }
+  const {error}=await sb.from('ts_payment_cards').update({active}).eq('id',id);
+  if(error)throw error;toast('وضعیت کارت تغییر کرد');loadPaymentCards();
+ }catch(e){toast('خطا: '+e.message)}
+}
+async function deletePaymentCard(id){
+ if(!confirm('این کارت حذف شود؟ سفارش‌های قبلی با تصویر کارت ذخیره‌شده باقی می‌مانند.'))return;
+ try{const {error}=await sb.from('ts_payment_cards').delete().eq('id',id);if(error)throw error;toast('کارت حذف شد');loadPaymentCards()}
+ catch(e){toast('حذف کارت ناموفق بود: '+e.message)}
+}
+
+/* Store settings persisted in Supabase. */
+async function loadStoreLinks(){
+ try{
+  const {data,error}=await sb.from('ts_site_settings').select('setting_key,setting_value').in('setting_key',['instagram_url','support_url']);
+  if(error)throw error;
+  const map=Object.fromEntries((data||[]).map(x=>[x.setting_key,x.setting_value]));
+  $('#storeInstagram').value=map.instagram_url||'';
+  $('#storeSupport').value=map.support_url||'';
+ }catch(e){$('#linksStatus').textContent='خطا در خواندن تنظیمات: '+e.message}
+}
+async function saveStoreLinks(){
+ const instagram_url=$('#storeInstagram').value.trim(),support_url=$('#storeSupport').value.trim();
+ const valid=v=>!v||/^https:\/\/[^\s]+$/i.test(v);
+ if(!valid(instagram_url)||!valid(support_url))return toast('لینک‌ها باید با https:// شروع شوند');
+ try{
+  const rows=[{setting_key:'instagram_url',setting_value:instagram_url,updated_at:new Date().toISOString()},
+              {setting_key:'support_url',setting_value:support_url,updated_at:new Date().toISOString()}];
+  const {error}=await sb.from('ts_site_settings').upsert(rows,{onConflict:'setting_key'});
+  if(error)throw error;
+  $('#linksStatus').textContent='لینک‌های فروشگاه ذخیره شدند.';
+  toast('تنظیمات ذخیره شد');
+ }catch(e){toast('ذخیره لینک‌ها ناموفق بود: '+e.message)}
+}
+
+/* Real order inbox and private receipt review. */
+async function loadStoreOrders(){
+ const b=$('#ab');b.innerHTML='<h2>سفارش‌های آنلاین</h2><p style="color:var(--mu)">در حال دریافت سفارش‌ها...</p>';
+ try{
+  const {data,error}=await sb.from('ts_store_orders').select('*,ts_store_order_items(*)').order('created_at',{ascending:false}).limit(150);
+  if(error)throw error;
+  const labels={awaiting_payment:'در انتظار پرداخت',receipt_submitted:'رسید ارسال شده',paid:'پرداخت تأیید شد',preparing:'در حال آماده‌سازی',shipped:'ارسال شده',delivered:'تحویل شده',rejected:'رسید رد شد',expired:'منقضی',cancelled:'لغو شده'};
+  b.innerHTML=`<div class="row" style="justify-content:space-between"><h2>سفارش‌های آنلاین (${fa((data||[]).length)})</h2><button class="btn l s" onclick="loadStoreOrders()">بروزرسانی</button></div>
+  ${(data||[]).map(o=>`<article class="ord">
+   <div class="row" style="justify-content:space-between"><b>سفارش #${fa(o.order_number)}</b><span>${new Date(o.created_at).toLocaleString('fa-IR')}</span></div>
+   <p><b>${E(o.full_name)}</b> · <span dir="ltr">${E(o.phone)}</span><br>${E(o.city)}، ${E(o.full_address)}<br>کدپستی: ${E(o.postal_code||'-')}</p>
+   <p>${(o.ts_store_order_items||[]).map(i=>`${E(i.product_name)} × ${fa(i.quantity)} — ${pr(i.unit_price)}`).join('<br>')}</p>
+   <p><b>مبلغ: ${pr(o.total)}</b><br>کارت پرداخت: <span dir="ltr">${E(o.payment_card_snapshot||'-')}</span></p>
+   <div class="row" style="margin-top:10px">
+    <span class="badge" style="position:static">${labels[o.status]||E(o.status)}</span>
+    ${o.receipt_path?`<button class="btn l s" onclick="viewReceipt('${o.id}')">مشاهده رسید</button>`:'<small style="color:var(--mu)">رسیدی ثبت نشده</small>'}
+   </div>
+   <textarea class="f" id="adminNote-${o.id}" rows="2" placeholder="یادداشت مدیر">${E(o.admin_note||'')}</textarea>
+   <div class="row"><select class="f" id="orderStatus-${o.id}" style="width:auto;margin:0">
+    ${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${o.status===v?'selected':''}>${l}</option>`).join('')}
+   </select><button class="btn g s" onclick="saveStoreOrder('${o.id}')">ذخیره وضعیت</button></div>
+  </article>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی در دیتابیس ثبت نشده است.</p>'}`;
+ }catch(e){b.innerHTML='<h2>سفارش‌های آنلاین</h2><p style="color:var(--no)">خطا در دریافت سفارش‌ها: '+E(e.message)+'</p>'}
+}
+async function viewReceipt(orderId){
+ try{
+  const {data,error}=await sb.from('ts_store_orders').select('receipt_path,order_number').eq('id',orderId).single();
+  if(error)throw error;if(!data.receipt_path)throw new Error('برای این سفارش رسیدی ثبت نشده است');
+  const {data:file,error:fileError}=await sb.storage.from('ts-receipts').createSignedUrl(data.receipt_path,180);
+  if(fileError)throw fileError;
+  window.open(file.signedUrl,'_blank','noopener');
+ }catch(e){toast('بازکردن رسید ناموفق بود: '+e.message)}
+}
+async function saveStoreOrder(id){
+ const status=$('#orderStatus-'+id).value,admin_note=$('#adminNote-'+id).value.trim();
+ try{
+  const patch={status,admin_note};
+  if(status==='paid')patch.paid_at=new Date().toISOString();
+  const {error}=await sb.from('ts_store_orders').update(patch).eq('id',id);
+  if(error)throw error;toast('سفارش بروزرسانی شد');loadStoreOrders();
+ }catch(e){toast('ذخیره سفارش ناموفق بود: '+e.message)}
+}
 
 async function loadTickets(){
  const b=$('#ab');b.innerHTML='<h2>تیکت‌های پشتیبانی</h2><p style="color:var(--mu);margin-top:8px">در حال دریافت تیکت‌ها...</p>';
