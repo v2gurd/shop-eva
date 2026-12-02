@@ -1,35 +1,11 @@
-TABRIZ SHOSE — بسته اصلاح‌شده راه‌اندازی مدیر و زیرساخت Supabase
+TABRIZ SHOSE — Update pack
 
-اصلاح نمایش موبایل و لپ‌تاپ
-- index.html و admin.html دارای استایل واکنش‌گرا برای موبایل، تبلت و دسکتاپ هستند؛ منوی موبایل، کارت‌های محصولات، پنجره محصول، سبد خرید و پنل مدیریت در عرض صفحه تنظیم شده‌اند.
-- برای اعمال تغییرات، هر دو فایل index.html و admin.html را در ریشه GitHub جایگزین کن و سپس سایت را با رفرش کامل باز کن.
+Files:
+- index.html: removes the featured price from the animated hero; adds customer support ticket submission and tracking.
+- admin.html: manager username login via the existing Supabase Edge Function; adds an admin ticket inbox with reply and status management.
+- support-tickets.sql: database migration. It has already been applied to the connected Supabase project.
 
-فایل‌ها
-- index.html: فروشگاه فعلی؛ ورود مشتری هنوز OTP پیامکی است و محصولات/سبد/سفارش‌های رابط فعلی هنوز localStorage هستند.
-- admin.html: پنل مدیر با ورود نام کاربری/رمز از طریق Edge Function.
-- verify.html: صفحه تأیید OTP فعلی مشتری.
-- supabase/functions/admin-username-auth/index.ts: سورس نسخه ۳ تابع ورود، ساخت و تغییر مشخصات مدیر.
-- sql/002-privileges.sql: مجوزهای لازم برای جدول‌ها و توابع Supabase.
+Upload index.html and admin.html to the ROOT of the GitHub Pages repository, replacing the existing files. Keep verify.html and existing images/assets unchanged. Do NOT upload Tabriz-Shose-Create-Manager.html again.
 
-اصلاح خطای «خطای داخلی سرویس مدیر»
-از لاگ واقعی Supabase مشخص شد علت خطا نداشتن مجوز SELECT و INSERT نقش service_role روی جدول ts_admin_accounts بود. مجوزهای لازم مستقیماً روی دیتابیس پروژه اعمال شده‌اند و Edge Function نسخه ۳ نیز Deploy شده است. شمار حساب‌های مدیر در حال حاضر صفر است؛ پس باید اولین مدیر را بسازی.
-
-ساخت اولین حساب مدیر
-1. فایل admin.html این بسته را در ریشه مخزن GitHub جایگزین کن.
-2. صفحه admin.html را باز کن و «راه‌اندازی اولیه مدیر» را بزن.
-3. کد راه‌اندازی یک‌بارمصرف را دقیقاً وارد کن:
-   کد خصوصی را از پیام مستقیم همین گفتگو بردار؛ آن را داخل GitHub یا فایل عمومی قرار نده.
-4. نام کاربری را Negar13 بگذار.
-5. یک رمز جدید و قوی با حداقل ۱۲ کاراکتر انتخاب کن. رمز قبلی که در گفتگو نوشته شده بود را دوباره استفاده نکن.
-6. «ساخت حساب مدیر» را بزن. بعد از پیام موفقیت، با همان نام کاربری و رمز وارد شو.
-
-کد راه‌اندازی فقط برای ساخت اولین مدیر است و پس از ساخته شدن حساب، تابع اجازه استفاده دوباره نمی‌دهد. اگر ساخت مدیر خطا داد، متن کامل خطا اکنون در پیام پاسخ نمایش داده می‌شود.
-
-نکات امنیتی
-- ورود مدیر با نام کاربری/رمز انجام می‌شود؛ ایمیل داخلی Supabase به مدیر نمایش داده نمی‌شود.
-- هرگز service_role key را در HTML یا GitHub قرار نده.
-- کد راه‌اندازی را عمومی نکن و پس از راه‌اندازی حساب مدیر، آن را در جای امن نگه‌داری یا از تاریخچه انتشار حذف کن.
-
-وضعیت واقعی تکمیل فروشگاه — شفاف
-زیرساخت دیتابیس شامل جدول محصولات، کارت‌های پرداخت، سفارش‌ها، ردیف‌های سفارش و تابع‌های ایجاد سفارش، ثبت رسید و انقضای سفارش در پروژه Supabase وجود دارد. مجوزهای دیتابیس هم اصلاح شده‌اند.
-اما رابط فعلی فروشگاه هنوز به این جداول متصل نشده است: محصولات، سبد و سفارش‌ها در مرورگر ذخیره می‌شوند. ثبت‌نام مشتری با رمز عبور و سؤال امنیتی، فرایند رسید و تأیید پرداخت در رابط فروشگاه، و اتصال کامل پنل مدیریت به دیتابیس هنوز پیاده‌سازی و تست نهایی نشده‌اند. بنابراین این بسته نسخه رفع خطای مدیر و زیرساخت است، نه نسخه نهایی آماده تحویل مشتری.
+Instagram and direct support links are intentionally hidden until the exact Instagram username and support Telegram username are supplied.
+Customer ticket submission requires phone OTP sign-in. Tickets are stored in Supabase with RLS: customers see only their own tickets; admins can read and reply to all tickets.

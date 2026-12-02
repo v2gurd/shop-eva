@@ -100,54 +100,11 @@ th{background:#f4f7fc;color:var(--br2);font-weight:600}
 .inv h2{color:var(--br);font-weight:600}
 .tot{font-size:1.1rem;font-weight:600;text-align:left;margin-top:12px}
 @media print{body>*:not(#ov){display:none!important}#ov{position:static;background:none;display:block;backdrop-filter:none}#md{box-shadow:none;max-height:none;overflow:visible}.x,.noprint{display:none!important}}
-
-/* Responsive admin panel */
-html,body{width:100%;max-width:100%;overflow-x:hidden}
-button,input,select,textarea{max-width:100%}
-#md{width:min(780px,100%);max-width:100%;max-height:92svh;overflow:auto}
-.ac{width:100%;max-width:1050px;overflow-x:auto;padding:22px 18px}
-.ah{position:sticky;top:0;z-index:25;flex-wrap:wrap;padding:12px 14px;gap:8px}
-.ah b{flex:1 1 100%;margin:0}
-.ah .btn{white-space:nowrap}
-.pl,.ord{min-width:0;max-width:100%}
-.pl div{min-width:0;overflow-wrap:anywhere}
-.row>*{min-width:0;max-width:100%}
-table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
-@media(max-width:700px){
-  #lg{padding:56px 16px!important}
-  #lg h2{font-size:1.25rem}
-  .ah{display:flex;align-items:center;justify-content:flex-start}
-  .ah b{font-size:1rem}
-  .ah .btn{flex:1 1 calc(50% - 8px);text-align:center;padding:8px 10px;font-size:.78rem}
-  .ac{padding:16px 12px}
-  .ac h2{font-size:1.15rem;line-height:1.6}
-  .row{align-items:stretch;gap:8px}
-  .row>.f,.row>input,.row>select{flex:1 1 100%!important;width:100%!important}
-  .pl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px}
-  .pl img{width:52px;height:58px;grid-row:span 2}
-  .pl .btn{grid-column:span 1}
-  .ord{padding:12px;border-radius:14px}
-  .ord .row>*{flex:1 1 100%}
-  .ord .row .pr{margin-right:0!important}
-  .cr{flex-wrap:wrap}
-  .cr input[type=text]{min-width:120px}
-  .inv{padding:14px}
-  #ov{padding:8px;align-items:flex-end}
-  #md{padding:20px 14px;border-radius:18px 18px 10px 10px}
-  .btn{padding:10px 16px}
-  input.f,select.f,textarea.f{font-size:16px}
-}
-@media(max-width:380px){
-  .ah .btn{font-size:.72rem;padding:7px 8px}
-  .pl{grid-template-columns:44px minmax(0,1fr)}
-  .pl img{width:44px;height:50px}
-}
-
 </style>
 </head>
 <body>
 <div id="adm"><div class="ah"><b>پنل مدیریت Tabriz Shose</b>
-<button class="btn g s" onclick="at('o')">سفارش‌ها</button><button class="btn g s" onclick="at('p')">محصولات</button><button class="btn g s" onclick="at('u')">کاربران</button><button class="btn g s" onclick="at('s')">تنظیمات</button>
+<button class="btn g s" onclick="at('o')">سفارش‌ها</button><button class="btn g s" onclick="at('p')">محصولات</button><button class="btn g s" onclick="at('u')">کاربران</button><button class="btn g s" onclick="at('t')">تیکت‌ها</button><button class="btn g s" onclick="at('s')">تنظیمات</button>
 <a class="btn l s" href="index.html" style="text-decoration:none">مشاهده سایت</a><button class="btn l s" onclick="admOut()">خروج</button></div><div class="ac" id="ab"></div></div>
 <div id="lg" style="text-align:center;padding:90px 16px"><h2 style="color:var(--br)">پنل مدیریت Tabriz Shose</h2><p style="color:var(--mu);margin:8px 0 18px">ورود فقط برای مدیر فروشگاه</p><button class="btn" onclick="admLogin()">ورود به پنل</button></div>
 <div id="ov" onclick="if(event.target==this)closeM()"><div id="md"></div></div>
@@ -181,21 +138,60 @@ function inv(o,ok){return `<div class="inv"><div class="row" style="justify-cont
 
 /* admin */
 let tab='o',F={};
-const admLogin=()=>{M(`<h2>ورود مدیر فروشگاه</h2><div style="margin-top:12px"><input class="f" id="un" dir="ltr" autocomplete="username" placeholder="نام کاربری مدیر"><input class="f" id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key=='Enter')admGo()"><button class="btn" onclick="admGo()">ورود</button><button class="btn l s" style="margin-right:8px" onclick="admSetup()">راه‌اندازی اولیه مدیر</button></div>`)};
-async function adminFn(payload){const r=await fetch(SB_URL+'/functions/v1/admin-username-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error((d.error||'خطای سرویس مدیر')+(d.detail?' — '+d.detail:''));return d}
-async function admGo(){try{const d=await adminFn({action:'login',username:$('#un').value,password:$('#pw').value});const {error}=await sb.auth.setSession({access_token:d.access_token,refresh_token:d.refresh_token});if(error)throw error;closeM();admOpen()}catch(e){toast(e.message)}}
-function admSetup(){M(`<h2>راه‌اندازی اولیه مدیر</h2><p style="color:var(--mu);font-size:.85rem;margin:8px 0">این مرحله فقط یک‌بار انجام می‌شود. کد راه‌اندازی را دقیقاً از راهنمای تحویل وارد کن. برای امنیت، رمز مدیر را حداقل ۱۲ کاراکتر و جدید انتخاب کن.</p><input class="f" id="setupsecret" type="password" placeholder="کد راه‌اندازی سرور"><input class="f" id="setupuser" dir="ltr" value="Negar13" placeholder="نام کاربری"><input class="f" id="setuppass" type="password" dir="ltr" placeholder="رمز اولیه (حداقل ۱۲ کاراکتر)"><button class="btn" onclick="admSetupGo()">ساخت حساب مدیر</button>`)}
-async function admSetupGo(){try{const d=await adminFn({action:'setup',setup_secret:$('#setupsecret').value,username:$('#setupuser').value,password:$('#setuppass').value});toast(d.message);admLogin()}catch(e){toast(e.message)}}
+const ADMIN_AUTH_URL=SB_URL+'/functions/v1/admin-username-auth';
+const admLogin=()=>{M(`<h2>ورود مدیر فروشگاه</h2><div style="margin-top:12px"><input class="f" id="em" dir="ltr" autocomplete="username" placeholder="نام کاربری مدیر"><input class="f" id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')admGo()"><button class="btn" onclick="admGo()">ورود امن</button></div>`)};
+async function admGo(){
+ const username=$('#em').value.trim(),password=$('#pw').value;
+ if(!username||!password)return toast('نام کاربری و رمز را وارد کنید');
+ try{
+  const response=await fetch(ADMIN_AUTH_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({action:'login',username,password})});
+  const payload=await response.json();
+  if(!response.ok||!payload.access_token)throw new Error(payload.error||'ورود ناموفق بود');
+  const {data,error}=await sb.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token});
+  if(error)throw error;
+  if(data.user?.app_metadata?.role!=='admin'){await sb.auth.signOut();throw new Error('این حساب دسترسی مدیر ندارد')}
+  closeM();admOpen();
+ }catch(e){toast(e.message||'ورود ناموفق بود')}
+}
 const admOpen=()=>{$('#lg').style.display='none';$('#adm').classList.add('on');at(tab)};
 async function admOut(){await sb.auth.signOut();$('#adm').classList.remove('on');location.reload()};
 function at(t){tab=t;const b=$('#ab');
 if(t=='o'){b.innerHTML=`<h2>سفارش‌ها (${fa(O.length)})</h2><div style="margin-top:12px">${[...O].reverse().map(o=>`<div class="ord"><div class="row"><b>${o.id}</b><small>${o.date}</small><span>${E(o.name)} · ${E(o.phone)}</span><b class="pr" style="margin-right:auto">${pr(o.total)}</b></div><p style="font-size:.85rem;color:var(--mu)">${E(o.city)}، ${E(o.addr)}<br>${o.items.map(i=>E(i.name)+(i.s?' (سایز '+fa(i.s)+')':'')+(i.c?' '+E(i.c):'')+' ×'+fa(i.q)).join(' | ')}</p><div class="row"><select class="f" style="width:auto;margin:0" onchange="os('${o.id}',this.value)">${STS.map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn l s" onclick="M(inv(O.find(x=>x.id=='${o.id}')))">مشاهده فاکتور</button><button class="btn r s" onclick="od('${o.id}')">حذف</button></div></div>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی ثبت نشده است.</p>'}</div>`}
 else if(t=='p'){b.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>محصولات (${fa(P.length)})</h2><button class="btn g" onclick="pf()">+ محصول جدید</button></div>${P.map(p=>`<div class="pl"><img src="${p.img}"><div><b>${E(p.name)}</b><br><small>${CATS[p.cat]} · ${pr(p.price)} · ${avail(p)?'موجود':'ناموجود'}</small></div><button class="btn l s" onclick="pf('${p.id}')">ویرایش</button><button class="btn r s" onclick="pd('${p.id}')">حذف</button></div>`).join('')}`}
+else if(t=='t'){loadTickets()}
 else if(t=='u'){const U=ld('ts_users',[]);b.innerHTML=`<h2>کاربران (${fa(U.length)})</h2><div style="margin-top:12px">${U.map(u=>`<div class="pl"><div><b dir="ltr">${E(u.id)}</b><br><small>${u.kind=='email'?'ایمیل':'موبایل'} · ${E(u.created||'')} · سفارش: ${fa(O.filter(o=>o.uid==u.id).length)}</small></div><button class="btn r s" onclick="ud('${E(u.id)}')">حذف</button></div>`).join('')||'<p style="color:var(--mu)">هنوز کاربری ثبت‌نام نکرده است.</p>'}</div>`}
-else{b.innerHTML=`<h2>تنظیمات</h2><div style="max-width:520px;margin-top:12px"><span class="lb">تصویر اصلی هدر سایت</span><p style="font-size:.85rem;color:var(--mu)">تصویر انتخابی در فضای ابری Supabase ذخیره و در هدر سایت نمایش داده می‌شود.</p><div class="row"><input type="file" id="heroFile" accept="image/png,image/jpeg,image/webp"><button class="btn g s" onclick="uploadHero()">آپلود تصویر هدر</button></div><div id="heroStatus" style="font-size:.85rem;margin:8px 0"></div><span class="lb" style="margin-top:22px">تغییر نام کاربری و رمز مدیر</span><input class="f" id="newAdminUsername" dir="ltr" placeholder="نام کاربری جدید"><input class="f" id="newAdminPassword" type="password" dir="ltr" placeholder="رمز جدید (خالی = بدون تغییر)"><button class="btn g s" onclick="changeManagerCredentials()">ذخیره مشخصات مدیر</button>
+else{b.innerHTML=`<h2>تنظیمات</h2><div style="max-width:520px;margin-top:12px"><span class="lb">تصویر اصلی هدر سایت</span><p style="font-size:.85rem;color:var(--mu)">تصویر انتخابی در فضای ابری Supabase ذخیره و در هدر سایت نمایش داده می‌شود.</p><div class="row"><input type="file" id="heroFile" accept="image/png,image/jpeg,image/webp"><button class="btn g s" onclick="uploadHero()">آپلود تصویر هدر</button></div><div id="heroStatus" style="font-size:.85rem;margin:8px 0"></div><span class="lb" style="margin-top:22px">تغییر رمز مدیر</span><p style="font-size:.85rem;color:var(--mu)">رمز مدیر از بخش Authentication در Supabase تغییر می‌کند.</p>
 <span class="lb" style="margin-top:22px">پشتیبان‌گیری از اطلاعات</span><p style="font-size:.85rem;color:var(--mu)">اطلاعات در مرورگر ذخیره می‌شود؛ برای انتقال به دستگاه دیگر فایل پشتیبان بگیرید.</p><div class="row"><button class="btn l s" onclick="ex()">دریافت فایل پشتیبان</button><label class="btn l s">بازیابی از فایل<input type="file" accept=".json" hidden onchange="im(this.files[0])"></label></div></div>`}}
 
-async function changeManagerCredentials(){try{const username=$('#newAdminUsername').value.trim();const password=$('#newAdminPassword').value;const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('ابتدا وارد پنل شو');const r=await fetch(SB_URL+'/functions/v1/admin-username-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'change',new_username:username,new_password:password})});const d=await r.json();if(!r.ok)throw new Error(d.error||'خطا');toast(d.message);$('#newAdminPassword').value=''}catch(e){toast(e.message)}}
+async function loadTickets(){
+ const b=$('#ab');b.innerHTML='<h2>تیکت‌های پشتیبانی</h2><p style="color:var(--mu);margin-top:8px">در حال دریافت تیکت‌ها...</p>';
+ try{
+  const {data,error}=await sb.from('ts_support_tickets').select('*').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const labels={new:'جدید',answered:'پاسخ داده‌شده',closed:'بسته‌شده'};
+  b.innerHTML=`<div class="row" style="justify-content:space-between"><h2>تیکت‌های پشتیبانی (${fa((data||[]).length)})</h2><button class="btn l s" onclick="loadTickets()">بروزرسانی</button></div>
+  <div style="margin-top:14px">${(data||[]).map(t=>`<article class="ord">
+    <div class="row" style="justify-content:space-between"><b>${E(t.subject)}</b><small>${new Date(t.created_at).toLocaleString('fa-IR')}</small><span class="badge" style="position:static">${labels[t.status]||t.status}</span></div>
+    <p style="margin:8px 0;color:var(--mu)">موبایل: <b dir="ltr">${E(t.phone||'ثبت نشده')}</b></p>
+    <p style="white-space:pre-wrap;margin:8px 0">${E(t.message)}</p>
+    <textarea class="f" id="reply-${t.id}" rows="3" placeholder="پاسخ پشتیبانی">${E(t.admin_reply||'')}</textarea>
+    <div class="row"><select class="f" id="status-${t.id}" style="width:auto;margin:0">
+      <option value="new" ${t.status==='new'?'selected':''}>جدید</option>
+      <option value="answered" ${t.status==='answered'?'selected':''}>پاسخ داده‌شده</option>
+      <option value="closed" ${t.status==='closed'?'selected':''}>بسته‌شده</option>
+    </select><button class="btn g s" onclick="saveTicket('${t.id}')">ذخیره پاسخ و وضعیت</button></div>
+  </article>`).join('')||'<p style="color:var(--mu)">هنوز تیکتی ثبت نشده است.</p>'}</div>`;
+ }catch(e){b.innerHTML='<h2>تیکت‌های پشتیبانی</h2><p style="color:var(--no);margin-top:10px">خطا در دریافت تیکت‌ها: '+E(e.message)+'</p>'}
+}
+async function saveTicket(id){
+ const reply=$('#reply-'+id).value.trim(),status=$('#status-'+id).value;
+ try{
+  const {error}=await sb.from('ts_support_tickets').update({admin_reply:reply,status,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)throw error;
+  toast('پاسخ تیکت ذخیره شد');loadTickets();
+ }catch(e){toast('ذخیره پاسخ ناموفق بود: '+e.message)}
+}
+
 function os(id,s){O.find(o=>o.id==id).status=s;sv(K.o,O);toast('وضعیت ذخیره شد')}
 function od(id){if(confirm('این سفارش حذف شود؟')){O=O.filter(o=>o.id!=id);sv(K.o,O);at('o')}}
 function pd(id){if(confirm('این محصول حذف شود؟')){P=P.filter(p=>p.id!=id);sv(K.p,P);at('p');}}
