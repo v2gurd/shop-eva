@@ -366,16 +366,22 @@ const seed=()=>[
 {id:'s4',name:'ونس چرم کلاسیک',cat:'vans',price:1750000,desc:'ونس چرم با طراحی ساده و شیک، سبک و مناسب استایل خیابانی.',img:svg('#1f3a4d'),sizes:{38:1,39:1,40:1,41:1,42:1},colors:[{n:'سرمه‌ای',h:'#1f3a4d',a:1},{n:'مشکی',h:'#1a1a1a',a:1}]},
 {id:'s5',name:'پوتین چرم مردانه ساق‌بلند',cat:'boots',price:3200000,desc:'پوتین چرم ضد آب با زیره ضدسایش؛ ایده‌آل برای زمستان و کوهنوردی سبک.',img:svg('#4a2c17'),sizes:{41:1,42:1,43:1,44:1,45:0},colors:[{n:'قهوه‌ای',h:'#4a2c17',a:1},{n:'مشکی',h:'#1a1a1a',a:1}]},
 {id:'s6',name:'پوتین چرم زنانه نیم‌ساق',cat:'boots',price:2780000,desc:'پوتین زنانه از چرم نرم با آستر خزدار و زیپ کناری.',img:svg('#2e1a10'),sizes:{36:1,37:1,38:1,39:1,40:1},colors:[{n:'مشکی',h:'#1a1a1a',a:1},{n:'قهوه‌ای',h:'#2e1a10',a:1}]}];
-let P=ld(K.p,null);if(!Array.isArray(P)){P=seed();sv(K.p,P)}
-let O=ld(K.o,[]),C=ld(K.c,[]),cat='all',Q='',SO='new';
-const prod=id=>P.find(p=>p.id==id);
+/* Products and prices are always loaded from Supabase; browser cache is never authoritative. */
+let P=[],O=[],C=ld(K.c,[]),cat='all',Q='',SO='new';
+const prod=id=>P.find(p=>String(p.id)===String(id));
 const avail=p=>{const sz=Object.values(p.sizes||{}),cl=p.colors||[];return(!sz.length||sz.some(v=>+v>0||v===true))&&(!cl.length||cl.some(c=>c&&c.a))};
 /* Normalise the saved cart (old/invalid rows, string vs number keys, duplicate rows) */
 function normCart(a){const out=[];(Array.isArray(a)?a:[]).forEach(i=>{if(!i||!prod(i.pid))return;
 const s=(i.s==null||i.s==='null'||i.s==='')?null:String(i.s),c=(i.c==null||i.c==='null'||i.c==='')?null:String(i.c),q=Math.max(1,Math.min(20,parseInt(i.q,10)||1)),k=i.pid+'|'+(s==null?'':s)+'|'+(c==null?'':c),x=out.find(r=>r.k==k);
 x?x.q=Math.min(20,x.q+q):out.push({k,pid:i.pid,s,c,q})});return out}
-C=normCart(C);sv(K.c,C);
+/* Cart rows are normalized after the authoritative product list has loaded. */
 
+async function loadStoreProducts(){
+  const {data,error}=await sb.from('ts_store_products').select('id,name,category,description,price,image_url,sizes,colors,active,stock').eq('active',true).order('created_at',{ascending:false});
+  if(error)throw error;
+  P=(data||[]).map(p=>({id:p.id,name:p.name,cat:p.category,desc:p.description||'',price:Number(p.price),img:p.image_url||svg('#3b2314'),sizes:p.sizes||{},colors:Array.isArray(p.colors)?p.colors:[]}));
+  C=normCart(C);sv(K.c,C);
+}
 /* shop */
 function tabs(){$('#tabs').innerHTML=[['all','همه'],...Object.entries(CATS)].map(([k,v])=>`<button class="tab ${cat==k?'on':''}" onclick="cat='${k}';shop()">${v}</button>`).join('')+`<select onchange="SO=this.value;shop()"><option value="new">جدیدترین</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option></select>`;$('#tabs select').value=SO}
 function shop(){tabs();let l=P.filter(p=>(cat=='all'||p.cat==cat)&&(p.name+p.desc).includes(Q));
@@ -433,15 +439,66 @@ $('#ci').innerHTML=l.map(i=>`<div class="ci"><img src="${i.p.img}"><div><b>${E(i
 $('#cf').innerHTML=l.length?`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span>جمع کل:</span><b class="pr" style="font-size:1.1rem">${pr(total())}</b></div><button class="btn g" style="width:100%" onclick="checkout()">ثبت سفارش و صدور فاکتور</button>`:''}
 function cq(k,d){const i=C.find(x=>x.k==k);if(!i)return;i.q=Math.max(1,Math.min(20,i.q+d));sv(K.c,C);cartR()}
 function cd(k){C=C.filter(x=>x.k!=k);sv(K.c,C);cartR()}
-function checkout0(){M(`<h2>اطلاعات ارسال</h2><div style="margin-top:12px"><input class="f" id="cn1" placeholder="نام و نام خانوادگی"><input class="f" id="cp" placeholder="شماره تماس (مثلاً 09123456789)" inputmode="tel"><input class="f" id="cc" placeholder="شهر"><textarea class="f" id="ca" rows="3" placeholder="آدرس کامل و کدپستی"></textarea><textarea class="f" id="cx" rows="2" placeholder="توضیحات (اختیاری)"></textarea><div class="row" style="justify-content:space-between"><b>مبلغ قابل پرداخت: ${pr(total())}</b><button class="btn g" onclick="place()">ثبت نهایی سفارش</button></div></div>`)}
-function place(){const v=id=>$('#'+id).value.trim(),n=v('cn1'),ph=v('cp'),a=v('ca'),ct=v('cc');
-if(!n||ph.replace(/\D/g,'').length<10||!ct||!a)return toast('لطفاً همه فیلدهای ضروری را درست پر کنید');
-const o={uid:(me()||{}).id,id:'TS-'+Math.floor(100000+Math.random()*900000),date:new Date().toLocaleString('fa-IR'),name:n,phone:ph,city:ct,addr:a,note:v('cx'),status:STS[0],total:total(),items:items().map(i=>({name:i.p.name,price:i.p.price,q:i.q,s:i.s,c:i.c!=null&&i.p.colors[i.c]?i.p.colors[i.c].n:''}))};
-O.push(o);if(!sv(K.o,O))return;C=[];sv(K.c,C);cartR();cartT(0);M(inv(o,true))}
-function inv(o,ok){return `<div class="inv"><div class="row" style="justify-content:space-between"><h2>فاکتور فروش — Tabriz Shose</h2><div>شماره: <b>${o.id}</b><br><small>${o.date}</small></div></div>${ok?'<p style="color:var(--ok);margin:8px 0">✔ سفارش شما با موفقیت ثبت شد. همکاران ما با شما تماس می‌گیرند.</p>':''}
-<p><b>مشتری:</b> ${E(o.name)} — ${E(o.phone)}<br><b>آدرس:</b> ${E(o.city)}، ${E(o.addr)}${o.note?'<br><b>توضیحات:</b> '+E(o.note):''}</p>
-<table style="margin-top:8px"><tr><th>ردیف</th><th>کالا</th><th>سایز</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${o.items.map((i,n)=>`<tr><td>${fa(n+1)}</td><td>${E(i.name)}</td><td>${i.s?fa(i.s):'-'}</td><td>${E(i.c)||'-'}</td><td>${fa(i.q)}</td><td>${fa(i.price)}</td><td>${fa(i.price*i.q)}</td></tr>`).join('')}</table>
-<div class="tot">مبلغ کل: ${pr(o.total)}</div></div><div class="row noprint" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 چاپ فاکتور</button><button class="btn l" onclick="closeM()">بستن</button></div>`}
+function checkout0(){
+  const currentTotal=total();
+  M(`<h2>اطلاعات ارسال</h2><p style="color:var(--mu);margin:6px 0 12px">اطلاعات را دقیق وارد کنید. سفارش پس از ثبت در پایگاه داده برای شما شماره‌گذاری می‌شود.</p>
+  <div style="margin-top:12px">
+    <input class="f" id="cn1" maxlength="120" autocomplete="name" placeholder="نام و نام خانوادگی">
+    <input class="f" id="cp" maxlength="20" placeholder="شماره تماس (مثلاً 09123456789)" inputmode="tel" autocomplete="tel">
+    <input class="f" id="cc" maxlength="100" placeholder="شهر" autocomplete="address-level2">
+    <textarea class="f" id="ca" rows="3" maxlength="1000" placeholder="آدرس کامل"></textarea>
+    <input class="f" id="cpostal" maxlength="20" placeholder="کدپستی">
+    <textarea class="f" id="cx" rows="2" maxlength="1000" placeholder="توضیحات (اختیاری)"></textarea>
+    <div class="row" style="justify-content:space-between"><b>مبلغ تقریبی: ${pr(currentTotal)}</b><button id="placeOrderBtn" class="btn g" onclick="place()">ثبت نهایی سفارش</button></div>
+    <small style="display:block;color:var(--mu);margin-top:8px">مبلغ نهایی در سرور و بر اساس قیمت دیتابیس محاسبه می‌شود.</small>
+  </div>`);
+}
+async function place(){
+  const btn=$('#placeOrderBtn');
+  if(btn?.disabled)return;
+  const v=id=>$('#'+id)?.value.trim()||'';
+  const n=v('cn1'),ph=v('cp'),a=v('ca'),ct=v('cc'),postal=v('cpostal'),note=v('cx');
+  if(!n||ph.replace(/\D/g,'').length<10||!ct||a.length<8||postal.replace(/\D/g,'').length<5)
+    return toast('نام، تلفن، شهر، آدرس و کدپستی را کامل و درست وارد کنید');
+  const cartItems=items();
+  if(!cartItems.length)return toast('سبد خرید شما خالی است');
+  if(cartItems.some(i=>!i.p||!i.p.id))return toast('یکی از محصولات سبد خرید معتبر نیست؛ صفحه را تازه‌سازی کنید');
+  const payload=cartItems.map(i=>({product_id:i.p.id,quantity:Math.max(1,Math.min(20,parseInt(i.q,10)||1)),size:i.s==null?'':String(i.s),color:i.c!=null&&i.p.colors[i.c]?String(i.p.colors[i.c].n):''}));
+  try{
+    if(btn){btn.disabled=true;btn.textContent='در حال ثبت در سرور...'}
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError||!user){
+      if(userError && /token|session|refresh/i.test(userError.message||''))await sb.auth.signOut();
+      TS_USER=null;ui();throw new Error('نشست ورود منقضی شده است؛ دوباره وارد حساب شوید');
+    }
+    const {data,error}=await sb.rpc('ts_create_store_order',{p_full_name:n,p_phone:ph,p_city:ct,p_address:a,p_postal_code:postal,p_note:note,p_items:payload});
+    if(error)throw error;
+    if(!data||!data.id||!data.order_number)throw new Error('پاسخ ثبت سفارش از دیتابیس معتبر نیست؛ سفارش را در پنل بررسی کنید');
+    const order={id:data.id,order_number:data.order_number,created_at:new Date().toISOString(),full_name:n,phone:ph,city:ct,full_address:a,postal_code:postal,note,status:'awaiting_payment',total:Number(data.total),subtotal:Number(data.total),expires_at:data.expires_at,payment_card_snapshot:data.card_number||'',payment_holder_snapshot:data.card_holder||'',items:cartItems.map(i=>({product_name:i.p.name,unit_price:i.p.price,quantity:i.q,selected_size:i.s||'',selected_color:i.c!=null&&i.p.colors[i.c]?i.p.colors[i.c].n:''}))};
+    C=[];sv(K.c,C);cartR();cartT(0);M(inv(order,true));
+  }catch(e){
+    const raw=String(e?.message||e||'');
+    const friendly=raw.includes('NO_ACTIVE_PAYMENT_CARD')?'ثبت سفارش فعلاً ممکن نیست؛ هنوز کارت بانکی فعالی در پنل مدیریت ثبت نشده است.'
+      :raw.includes('PRODUCT_UNAVAILABLE')?'یکی از محصولات دیگر موجود یا فعال نیست؛ سبد خرید را به‌روزرسانی کنید.'
+      :raw.includes('EMPTY_CART')?'سبد خرید شما خالی است.'
+      :raw.includes('AUTH_REQUIRED')?'نشست ورود شما معتبر نیست؛ دوباره وارد حساب شوید.'
+      :raw.includes('INVALID_DELIVERY_DETAILS')?'اطلاعات ارسال معتبر نیست؛ فیلدها را بررسی کنید.'
+      :raw.includes('invalid input syntax for type uuid')?'شناسه یکی از محصولات معتبر نیست؛ صفحه را تازه‌سازی و دوباره انتخاب کنید.'
+      :'ثبت سفارش انجام نشد: '+raw;
+    toast(friendly);
+  }finally{if(btn){btn.disabled=false;btn.textContent='ثبت نهایی سفارش'}}
+}
+function inv(o,ok){
+  const number=o.order_number||o.id,list=o.items||[];
+  const statusLabels={awaiting_payment:'در انتظار پرداخت',receipt_submitted:'رسید ارسال شده',paid:'پرداخت تأیید شد',preparing:'در حال آماده‌سازی',shipped:'ارسال شده',delivered:'تحویل شده',rejected:'رسید رد شد',expired:'منقضی شده',cancelled:'لغو شده'};
+  return `<div class="inv"><div class="row" style="justify-content:space-between"><h2>فاکتور فروش — Tabriz Shose</h2><div>شماره سفارش: <b>${E(number)}</b><br><small>${new Date(o.created_at||Date.now()).toLocaleString('fa-IR')}</small></div></div>
+  ${ok?'<p style="color:var(--ok);margin:8px 0">✔ سفارش با موفقیت در پایگاه داده ثبت شد.</p>':''}
+  <p><b>وضعیت:</b> ${statusLabels[o.status]||E(o.status||'در انتظار پرداخت')}<br><b>مشتری:</b> ${E(o.full_name||o.name)} — ${E(o.phone)}<br><b>آدرس:</b> ${E(o.city)}، ${E(o.full_address||o.addr)} · کدپستی: ${E(o.postal_code||'-')}${o.note?'<br><b>توضیحات:</b> '+E(o.note):''}</p>
+  <table style="margin-top:8px"><tr><th>ردیف</th><th>کالا</th><th>سایز</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${list.map((i,n)=>{const price=Number(i.unit_price??i.price??0),qty=Number(i.quantity??i.q??1);return `<tr><td>${fa(n+1)}</td><td>${E(i.product_name||i.name)}</td><td>${E(i.selected_size||i.s)||'-'}</td><td>${E(i.selected_color||i.c)||'-'}</td><td>${fa(qty)}</td><td>${fa(price)}</td><td>${fa(price*qty)}</td></tr>`}).join('')}</table>
+  <div class="tot">مبلغ کل: ${pr(o.total)}</div>
+  <div style="background:#f4f7fc;border-radius:14px;padding:14px;margin-top:14px"><b>اطلاعات کارت پرداخت</b><p dir="ltr" style="font-size:1.15rem;font-weight:700;letter-spacing:1px">${E(o.payment_card_snapshot||'-')}</p><p>${E(o.payment_holder_snapshot||'')}</p><small>مهلت پرداخت تا: ${o.expires_at?new Date(o.expires_at).toLocaleString('fa-IR'):'طبق هماهنگی فروشگاه'}</small></div>
+  </div><div class="row noprint" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 چاپ فاکتور</button><button class="btn l" onclick="closeM()">بستن</button></div>`;
+}
 
 /* Username/password + security-question authentication (no SMS / OTP) */
 const CUSTOMER_AUTH_URL='https://psvesfkxtmlnjyhphsfs.supabase.co/functions/v1/customer-username-auth';
@@ -628,9 +685,28 @@ async function myTickets(){
   }catch(e){toast('دریافت تیکت‌ها ناموفق بود: '+(e.message||'خطای سرور'))}
 }
 
-function myOrders(){
-  const u=me(),l=O.filter(o=>String(o.uid||'')==u.id).reverse();
-  M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${l.map(o=>`<div class="pl"><div><b>${o.id}</b> <small>${o.date}</small><br><small>${E(o.status)} · ${pr(o.total)}</small></div></div>`).join('')||'<p style="color:var(--mu)">سفارشی در این مرورگر ثبت نشده است.</p>'}</div>`);
+async function myOrders(){
+  try{
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError||!user)throw new Error('نشست ورود منقضی شده است؛ دوباره وارد شوید');
+    const {data,error}=await sb.from('ts_store_orders').select('*,ts_store_order_items(*)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+    if(error)throw error;
+    const labels={awaiting_payment:'در انتظار پرداخت',receipt_submitted:'رسید ارسال شده',paid:'پرداخت تأیید شد',preparing:'در حال آماده‌سازی',shipped:'ارسال شده',delivered:'تحویل شده',rejected:'رسید رد شد',expired:'منقضی شده',cancelled:'لغو شده'};
+    M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${(data||[]).map(o=>`
+      <article class="ord"><div class="row" style="justify-content:space-between"><b>سفارش #${fa(o.order_number)}</b><small>${new Date(o.created_at).toLocaleString('fa-IR')}</small></div>
+      <p><b>${labels[o.status]||E(o.status)}</b> · ${pr(o.total)}</p>
+      <p>${(o.ts_store_order_items||[]).map(i=>`${E(i.product_name)} × ${fa(i.quantity)} · ${pr(i.unit_price)}`).join('<br>')}</p>
+      <button class="btn l s" onclick="showMyOrder('${o.id}')">مشاهده فاکتور و اطلاعات پرداخت</button></article>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی برای این حساب ثبت نشده است.</p>'}</div>`);
+  }catch(e){toast('دریافت سفارش‌ها ناموفق بود: '+(e.message||'خطای سرور'))}
+}
+async function showMyOrder(id){
+  try{
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError||!user)throw new Error('نشست ورود منقضی شده است؛ دوباره وارد شوید');
+    const {data,error}=await sb.from('ts_store_orders').select('*,ts_store_order_items(*)').eq('id',id).eq('user_id',user.id).single();
+    if(error)throw error;
+    M(inv({...data,items:data.ts_store_order_items||[]},false));
+  }catch(e){toast('نمایش سفارش ناموفق بود: '+e.message)}
 }
 function checkout(){
   const u=me();
@@ -642,7 +718,9 @@ function checkout(){
 }
 
 initAuth().then(async()=>{
-  shop();cartR();ui();
+  try{await loadStoreProducts();shop();cartR()}
+  catch(e){console.error('Store products could not be loaded',e);$('#grid').innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--no);padding:40px">دریافت محصولات از سرور ناموفق بود. لطفاً بعداً دوباره تلاش کنید.</p>'}
+  ui();
   try{
     const {data:siteLinks}=await sb.from('ts_site_settings').select('setting_key,setting_value').in('setting_key',['instagram_url','support_url']);
     const links=Object.fromEntries((siteLinks||[]).map(x=>[x.setting_key,x.setting_value]));
