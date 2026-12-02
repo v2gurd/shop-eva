@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>پنل مدیریت | Tabriz Shose</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--br:#0b0d12;--br2:#1c2433;--cr:#fff;--cr2:#fff;--au:#2f5bd8;--au2:#1e40af;--tx:#0b0d12;--mu:#6b7686;--ok:#2f7d5a;--no:#c0453a;--ln:#e6ebf2;--sh:0 14px 36px rgba(20,40,90,.12)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--cr);color:var(--tx);line-height:1.8;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;transition:.2s}
+header{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--ln)}
+.hd{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
+.logo{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:1.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--br);line-height:1.1}
+.logo small{display:block;font-family:Vazirmatn,Tahoma,sans-serif;font-size:.62rem;letter-spacing:0;color:var(--mu);font-weight:400;text-transform:none;margin-top:3px}
+.hd input{flex:1;min-width:150px;padding:10px 18px;border-radius:999px;border:1px solid var(--ln);background:#fff;outline:0;transition:.2s}
+.hd input:focus{border-color:var(--au)}
+.cb{background:var(--br);color:#fff;padding:10px 20px;border-radius:999px;font-weight:600;font-size:.9rem}
+.cb:hover{background:var(--br2)}
+#ub{background:transparent;color:var(--br);border:1px solid var(--ln)}
+#ub:hover{border-color:var(--au);background:transparent}
+.cb span{background:var(--au);color:#fff;border-radius:999px;padding:0 8px;margin-right:8px;font-size:.78rem}
+.hero{text-align:center;padding:76px 20px 52px;background:radial-gradient(ellipse at top,#e6eefc,transparent 70%)}
+.eyebrow{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:5px;color:var(--au2);font-size:.9rem;margin-bottom:14px}
+.hero h1{font-size:2.3rem;font-weight:600;color:var(--br);line-height:1.5}
+.hero p{max-width:520px;margin:14px auto 0;color:var(--mu)}
+.trust{display:flex;gap:6px 26px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.trust span{font-size:.85rem;color:var(--br2)}
+.trust span::before{content:"✦";color:var(--au);margin-left:8px;font-size:.7rem}
+main{max-width:1180px;margin:auto;padding:14px 20px 30px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:30px}
+.tab{padding:8px 22px;border-radius:999px;background:transparent;border:1px solid var(--ln);color:var(--br2);font-size:.9rem}
+.tab:hover{border-color:var(--au)}
+.tab.on{background:var(--br);color:#fff;border-color:var(--br)}
+.bar select{padding:8px 14px;border-radius:999px;border:1px solid var(--ln);background:#fff;outline:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:30px 22px}
+.card{cursor:pointer;position:relative}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#f3f6fb;border-radius:22px;transition:.4s}
+.card:hover img{transform:translateY(-5px);box-shadow:var(--sh)}
+.card .b{padding:14px 4px 0}
+.card h3{font-size:.98rem;font-weight:600;line-height:1.6}
+.card small{color:var(--mu);font-size:.78rem}
+.dots{display:flex;gap:6px;margin:6px 0}
+.dot{width:13px;height:13px;border-radius:50%;border:1px solid #0002;position:relative}
+.dot.x::after,.ch.x::after{content:"";position:absolute;inset:50% -2px auto;height:1.5px;background:var(--no);transform:rotate(-45deg)}
+.pr{color:var(--au2);font-weight:600}
+.badge{position:absolute;top:14px;right:14px;z-index:2;background:rgba(11,13,18,.85);color:#fff;font-size:.72rem;padding:2px 12px;border-radius:999px}
+footer{background:var(--br);color:#aab4c5;text-align:center;padding:36px 18px;margin-top:50px;font-size:.85rem}
+#ov{position:fixed;inset:0;background:rgba(11,13,18,.5);backdrop-filter:blur(4px);z-index:40;display:none;align-items:center;justify-content:center;padding:14px}
+#ov.on{display:flex}
+#md{background:#fff;border-radius:26px;max-width:780px;width:100%;max-height:92vh;overflow:auto;padding:28px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.22)}
+.x{position:absolute;left:16px;top:12px;background:none;font-size:1.7rem;color:var(--mu);line-height:1}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.pv img{width:100%;border-radius:18px}
+@media(max-width:620px){.pv{grid-template-columns:1fr}.hero h1{font-size:1.7rem}}
+.lb{font-weight:600;margin:16px 0 8px;display:block;font-size:.9rem}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.ch{min-width:46px;text-align:center;padding:5px 14px;border:1px solid var(--ln);border-radius:999px;background:#fff;position:relative;cursor:pointer;font-size:.9rem}
+.ch.on{background:var(--br);color:#fff;border-color:var(--br)}
+.ch.dis{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;vertical-align:middle;border:1px solid #0003}
+.btn{background:var(--br);color:#fff;padding:12px 28px;border-radius:999px;font-weight:600}
+.btn:hover{background:var(--br2)}
+.btn.g{background:var(--au)}.btn.g:hover{background:var(--au2)}
+.btn.r{background:var(--no)}.btn.l{background:transparent;color:var(--br);border:1px solid var(--ln)}.btn.l:hover{border-color:var(--au)}
+.btn.s{padding:6px 16px;font-size:.82rem}
+.qty{display:inline-flex;align-items:center;gap:10px}.qty button{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--ln)}
+#cart{position:fixed;top:0;bottom:0;left:0;width:min(400px,100%);background:#fff;z-index:30;transform:translateX(-105%);transition:.35s;display:flex;flex-direction:column;box-shadow:6px 0 40px rgba(0,0,0,.15)}
+#cart.on{transform:none}
+#cart h2{padding:20px;font-size:1.05rem;font-weight:600;border-bottom:1px solid var(--ln);position:relative}
+#ci{flex:1;overflow:auto;padding:8px 20px}
+.ci{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.ci img{width:68px;height:80px;border-radius:12px;object-fit:cover}
+.ci div{flex:1;font-size:.9rem}
+#cf{padding:18px 20px;border-top:1px solid var(--ln)}
+input.f,select.f,textarea.f{width:100%;padding:11px 15px;border:1px solid var(--ln);border-radius:14px;background:#fff;margin-bottom:9px;outline:0;transition:.2s}
+input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--au)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:8px;border-bottom:1px solid var(--ln);text-align:right}
+th{background:#f4f7fc;color:var(--br2);font-weight:600}
+#adm{position:fixed;inset:0;background:var(--cr);z-index:35;overflow:auto;display:none}
+#adm.on{display:block}
+.ah{background:var(--br);color:#9db8ff;padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ah b{margin-left:auto}
+.ac{max-width:1050px;margin:auto;padding:22px 18px}
+.ord{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pl{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:10px 14px;margin-bottom:10px}
+.pl img{width:56px;height:64px;border-radius:10px;object-fit:cover}.pl div{flex:1}
+.ch.ok{background:#e7f3ec;border-color:var(--ok);color:var(--ok)}
+.ch.no{background:#fbe9e6;border-color:var(--no);color:var(--no);text-decoration:line-through}
+.cr{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.cr input[type=text]{flex:1;padding:8px 12px;border:1px solid var(--ln);border-radius:12px}
+.cr input[type=color]{width:38px;height:34px;border:0;background:none}
+.tg{position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:var(--br);color:#fff;padding:11px 26px;border-radius:999px;z-index:99;display:none;font-size:.9rem}
+.inv{border:1px solid var(--ln);border-radius:18px;padding:22px}
+.inv h2{color:var(--br);font-weight:600}
+.tot{font-size:1.1rem;font-weight:600;text-align:left;margin-top:12px}
+@media print{body>*:not(#ov){display:none!important}#ov{position:static;background:none;display:block;backdrop-filter:none}#md{box-shadow:none;max-height:none;overflow:visible}.x,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div id="adm"><div class="ah"><b>پنل مدیریت Tabriz Shose</b>
+<button class="btn g s" onclick="at('o')">سفارش‌ها</button><button class="btn g s" onclick="at('p')">محصولات</button><button class="btn g s" onclick="at('u')">کاربران</button><button class="btn g s" onclick="at('s')">تنظیمات</button>
+<a class="btn l s" href="index.html" style="text-decoration:none">مشاهده سایت</a><button class="btn l s" onclick="admOut()">خروج</button></div><div class="ac" id="ab"></div></div>
+<div id="lg" style="text-align:center;padding:90px 16px"><h2 style="color:var(--br)">پنل مدیریت Tabriz Shose</h2><p style="color:var(--mu);margin:8px 0 18px">ورود فقط برای مدیر فروشگاه</p><button class="btn" onclick="admLogin()">ورود به پنل</button></div>
+<div id="ov" onclick="if(event.target==this)closeM()"><div id="md"></div></div>
+<div class="tg" id="tg"></div>
+<script>
+const $=s=>document.querySelector(s);
+const K={p:'ts_products',o:'ts_orders',c:'ts_cart',pw:'ts_pw'};
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert('حافظه مرورگر پر است؛ تصویر کوچک‌تر انتخاب کنید یا محصولات قدیمی را حذف کنید.');return false}};
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>(+n).toLocaleString('fa-IR');
+const pr=n=>fa(n)+' تومان';
+const CATS={men:'مردانه',women:'زنانه',sport:'اسپورت',vans:'ونس',boots:'پوتین'};
+const STS=['جدید','در حال پردازش','ارسال شده','تحویل شده','لغو شده'];
+const toast=t=>{const e=$('#tg');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+function svg(c){return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f3f6fb"/><path d="M50 190Q55 110 105 105L130 135Q170 150 215 155Q265 160 268 195L268 205L50 205Z" fill="${c}"/><rect x="46" y="203" width="226" height="18" rx="9" fill="#0b0d12"/><path d="M105 105L120 92L138 118Z" fill="${c}" opacity=".7"/></svg>`)}
+
+let P=ld(K.p,[]),O=ld(K.o,[]);
+const prod=id=>P.find(p=>p.id==id);
+const avail=p=>Object.values(p.sizes||{}).some(v=>v)&&(p.colors||[]).some(c=>c.a);
+/* modal */
+const M=h=>{$('#md').innerHTML='<button class="x" onclick="closeM()">×</button>'+h;$('#ov').classList.add('on')};
+const closeM=()=>$('#ov').classList.remove('on');
+function inv(o,ok){return `<div class="inv"><div class="row" style="justify-content:space-between"><h2>فاکتور فروش — چرم‌کفش تبریز</h2><div>شماره: <b>${o.id}</b><br><small>${o.date}</small></div></div>${ok?'<p style="color:var(--ok);margin:8px 0">✔ سفارش شما با موفقیت ثبت شد. همکاران ما با شما تماس می‌گیرند.</p>':''}
+<p><b>مشتری:</b> ${E(o.name)} — ${E(o.phone)}<br><b>آدرس:</b> ${E(o.city)}، ${E(o.addr)}${o.note?'<br><b>توضیحات:</b> '+E(o.note):''}</p>
+<table style="margin-top:8px"><tr><th>ردیف</th><th>کالا</th><th>سایز</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${o.items.map((i,n)=>`<tr><td>${fa(n+1)}</td><td>${E(i.name)}</td><td>${i.s?fa(i.s):'-'}</td><td>${E(i.c)||'-'}</td><td>${fa(i.q)}</td><td>${fa(i.price)}</td><td>${fa(i.price*i.q)}</td></tr>`).join('')}</table>
+<div class="tot">مبلغ کل: ${pr(o.total)}</div></div><div class="row noprint" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 چاپ فاکتور</button><button class="btn l" onclick="closeM()">بستن</button></div>`}
+
+/* admin */
+let tab='o',F={};
+const admLogin=()=>{if(sessionStorage.adm)return admOpen();M(`<h2>ورود مدیر</h2><div style="margin-top:12px"><input class="f" id="pw" type="password" placeholder="رمز عبور" onkeydown="if(event.key=='Enter')admGo()"><button class="btn" onclick="admGo()">ورود</button><p style="color:var(--mu);font-size:.8rem;margin-top:8px">رمز پیش‌فرض: admin123 (حتماً از بخش تنظیمات تغییر دهید)</p></div>`)};
+const admGo=()=>{if($('#pw').value==ld(K.pw,'admin123')){sessionStorage.adm=1;closeM();admOpen()}else toast('رمز اشتباه است')};
+const admOpen=()=>{$('#lg').style.display='none';$('#adm').classList.add('on');at(tab)};
+const admOut=()=>{sessionStorage.removeItem('adm');$('#adm').classList.remove('on');location.reload()};
+function at(t){tab=t;const b=$('#ab');
+if(t=='o'){b.innerHTML=`<h2>سفارش‌ها (${fa(O.length)})</h2><div style="margin-top:12px">${[...O].reverse().map(o=>`<div class="ord"><div class="row"><b>${o.id}</b><small>${o.date}</small><span>${E(o.name)} · ${E(o.phone)}</span><b class="pr" style="margin-right:auto">${pr(o.total)}</b></div><p style="font-size:.85rem;color:var(--mu)">${E(o.city)}، ${E(o.addr)}<br>${o.items.map(i=>E(i.name)+(i.s?' (سایز '+fa(i.s)+')':'')+(i.c?' '+E(i.c):'')+' ×'+fa(i.q)).join(' | ')}</p><div class="row"><select class="f" style="width:auto;margin:0" onchange="os('${o.id}',this.value)">${STS.map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn l s" onclick="M(inv(O.find(x=>x.id=='${o.id}')))">مشاهده فاکتور</button><button class="btn r s" onclick="od('${o.id}')">حذف</button></div></div>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی ثبت نشده است.</p>'}</div>`}
+else if(t=='p'){b.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>محصولات (${fa(P.length)})</h2><button class="btn g" onclick="pf()">+ محصول جدید</button></div>${P.map(p=>`<div class="pl"><img src="${p.img}"><div><b>${E(p.name)}</b><br><small>${CATS[p.cat]} · ${pr(p.price)} · ${avail(p)?'موجود':'ناموجود'}</small></div><button class="btn l s" onclick="pf('${p.id}')">ویرایش</button><button class="btn r s" onclick="pd('${p.id}')">حذف</button></div>`).join('')}`}
+else if(t=='u'){const U=ld('ts_users',[]);b.innerHTML=`<h2>کاربران (${fa(U.length)})</h2><div style="margin-top:12px">${U.map(u=>`<div class="pl"><div><b dir="ltr">${E(u.id)}</b><br><small>${u.kind=='email'?'ایمیل':'موبایل'} · ${E(u.created||'')} · سفارش: ${fa(O.filter(o=>o.uid==u.id).length)}</small></div><button class="btn r s" onclick="ud('${E(u.id)}')">حذف</button></div>`).join('')||'<p style="color:var(--mu)">هنوز کاربری ثبت‌نام نکرده است.</p>'}</div>`}
+else{b.innerHTML=`<h2>تنظیمات</h2><div style="max-width:420px;margin-top:12px"><span class="lb">تغییر رمز مدیر</span><input class="f" id="np" type="password" placeholder="رمز جدید (حداقل ۴ کاراکتر)"><button class="btn s" onclick="cp()">ذخیره رمز</button>
+<span class="lb" style="margin-top:22px">پشتیبان‌گیری از اطلاعات</span><p style="font-size:.85rem;color:var(--mu)">اطلاعات در مرورگر ذخیره می‌شود؛ برای انتقال به دستگاه دیگر فایل پشتیبان بگیرید.</p><div class="row"><button class="btn l s" onclick="ex()">دریافت فایل پشتیبان</button><label class="btn l s">بازیابی از فایل<input type="file" accept=".json" hidden onchange="im(this.files[0])"></label></div></div>`}}
+function os(id,s){O.find(o=>o.id==id).status=s;sv(K.o,O);toast('وضعیت ذخیره شد')}
+function od(id){if(confirm('این سفارش حذف شود؟')){O=O.filter(o=>o.id!=id);sv(K.o,O);at('o')}}
+function pd(id){if(confirm('این محصول حذف شود؟')){P=P.filter(p=>p.id!=id);sv(K.p,P);at('p');}}
+function cp(){const v=$('#np').value;if(v.length<4)return toast('رمز خیلی کوتاه است');sv(K.pw,v);toast('رمز تغییر کرد')}
+function ex(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({p:P,o:O})],{type:'application/json'}));a.download='shop-backup.json';a.click()}
+function im(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.p))throw 0;P=d.p;O=d.o||[];sv(K.p,P);sv(K.o,O);toast('بازیابی شد')}catch(x){toast('فایل نامعتبر است')}};r.readAsText(f)}
+const SZ=[];for(let i=35;i<=47;i++)SZ.push(i);
+function pf(id){const p=id?prod(id):null;F=p?JSON.parse(JSON.stringify(p)):{id:'',name:'',cat:'men',price:'',desc:'',img:'',sizes:{},colors:[{n:'',h:'#3b2314',a:1}]};
+M(`<h2>${p?'ویرایش':'افزودن'} محصول</h2><div style="margin-top:12px"><input class="f" id="fn" placeholder="نام محصول" value="${E(F.name)}"><div class="row"><select class="f" id="fc" style="flex:1">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${F.cat==k?'selected':''}>${v}</option>`).join('')}</select><input class="f" id="fp" type="number" min="0" placeholder="قیمت (تومان)" value="${F.price}" style="flex:1"></div><textarea class="f" id="fd" rows="3" placeholder="توضیحات محصول">${E(F.desc)}</textarea>
+<span class="lb">تصویر محصول</span><div class="row"><img id="fi" src="${F.img||svg('#bbb')}" style="width:90px;height:90px;object-fit:cover;border-radius:10px"><input type="file" accept="image/*" onchange="fim(this.files[0])"></div>
+<span class="lb">سایزها <small style="color:var(--mu)">(یک بار کلیک: موجود، دو بار: ناموجود، سه بار: حذف)</small></span><div class="chips" id="fs"></div>
+<span class="lb">رنگ‌ها</span><div id="fcl"></div><button class="btn l s" onclick="F.colors.push({n:'',h:'#000000',a:1});fcr()">+ رنگ جدید</button>
+<div class="row" style="margin-top:18px"><button class="btn g" onclick="ps()">ذخیره</button><button class="btn l" onclick="closeM()">انصراف</button></div></div>`);fsr();fcr()}
+function fsr(){$('#fs').innerHTML=SZ.map(s=>{const v=F.sizes[s];return `<span class="ch ${v===1||v===true?'ok':v===0||v===false?'no':''}" onclick="fsc(${s})">${fa(s)}</span>`}).join('')}
+function fsc(s){const v=F.sizes[s];if(v==null)F.sizes[s]=1;else if(v)F.sizes[s]=0;else delete F.sizes[s];fsr()}
+function fcr(){$('#fcl').innerHTML=F.colors.map((c,i)=>`<div class="cr"><input type="color" value="${E(c.h)}" oninput="F.colors[${i}].h=this.value"><input type="text" placeholder="نام رنگ" value="${E(c.n)}" oninput="F.colors[${i}].n=this.value"><label><input type="checkbox" ${c.a?'checked':''} onchange="F.colors[${i}].a=this.checked?1:0"> موجود</label><button class="btn r s" onclick="F.colors.splice(${i},1);fcr()">×</button></div>`).join('')}
+function fim(f){if(!f)return;const r=new FileReader();r.onload=e=>{const i=new Image();i.onload=()=>{const s=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);F.img=c.toDataURL('image/jpeg',.78);$('#fi').src=F.img};i.src=e.target.result};r.readAsDataURL(f)}
+function ps(){F.name=$('#fn').value.trim();F.cat=$('#fc').value;F.price=+$('#fp').value;F.desc=$('#fd').value.trim();
+if(!F.name||!F.price)return toast('نام و قیمت را وارد کنید');if(!F.img)F.img=svg('#8a6a4a');F.colors=F.colors.filter(c=>c.n.trim());
+const old=P.slice();if(F.id)P=P.map(p=>p.id==F.id?F:p);else{F.id='p'+Date.now();P.push(F)}
+if(!sv(K.p,P)){P=old;return}closeM();at('p');toast('محصول ذخیره شد')}
+
+
+function ud(id){if(confirm('این کاربر حذف شود؟')){sv('ts_users',ld('ts_users',[]).filter(u=>u.id!=id));at('u')}}
+
+if(sessionStorage.adm)admOpen();else admLogin();
+</script>
+</body>
+</html>

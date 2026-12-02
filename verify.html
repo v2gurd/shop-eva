@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تایید حساب | Tabriz Shose</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(ellipse at top,#e6eefc,#ffffff 70%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;color:#0b0d12}
+.c{background:#ffffff;border-radius:26px;padding:32px 26px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(38,33,29,.12)}
+h2{color:#0b0d12}.c>p{color:#6b7686;font-size:.9rem;margin:6px 0 16px;word-break:break-all}
+.cd{background:#0b0d12;color:#9db8ff;border-radius:16px;padding:16px}
+#code{font-size:2.4rem;font-weight:800;letter-spacing:8px;margin:6px 0}
+.bar{height:6px;background:#ffffff2a;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2f5bd8;width:100%;transition:width .1s linear}
+.cd small{display:block;margin-top:6px;color:#cdb892}
+#bx{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+#bx input{width:44px;height:52px;text-align:center;font-size:1.4rem;border:2px solid #e6ebf2;border-radius:12px;background:#fff;font-family:inherit}
+#bx input.ok{border-color:#2f7d4f;background:#e3f3ea}
+#st{min-height:26px;font-weight:600}
+button{background:#2f5bd8;color:#fff;border:0;padding:10px 22px;border-radius:999px;font:inherit;cursor:pointer;margin-top:6px}
+a{display:block;margin-top:14px;color:#6b7686;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="c">
+<div style="font-family:'Cormorant Garamond',serif;letter-spacing:4px;color:#1e40af">TABRIZ SHOSE</div><h2 style="font-weight:600">تایید حساب</h2>
+<p id="to"></p>
+<div class="cd">کد تایید شما<div id="code" dir="ltr">------</div><div class="bar"><i id="bar"></i></div><small id="t"></small></div>
+<div id="bx" dir="ltr"></div>
+<div id="st"></div>
+<button id="rs" hidden onclick="start()">ارسال مجدد کد</button>
+<a href="index.html">بازگشت به فروشگاه</a>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const pd=ld('ts_pending');
+if(!pd||!pd.id)location.replace('index.html');
+$('#to').textContent='ثبت‌نام برای: '+(pd&&pd.id||'');
+const bx=$('#bx');
+for(let i=0;i<6;i++){const e=document.createElement('input');e.maxLength=1;e.inputMode='numeric';bx.appendChild(e)}
+const ins=[...bx.children];
+let code,exp,tm,ty,done;
+ins.forEach((e,i)=>e.oninput=()=>{if(e.value&&ins[i+1])ins[i+1].focus();if(ins.every(x=>x.value))verify()});
+function start(){
+  clearInterval(tm);clearInterval(ty);clearTimeout(start.t);done=false;
+  ins.forEach(i=>{i.value='';i.classList.remove('ok')});
+  $('#rs').hidden=true;$('#st').textContent='در حال ارسال کد...';$('#st').style.color='#6b7686';
+  code=String(Math.floor(100000+Math.random()*900000));
+  exp=Date.now()+30000;$('#code').textContent=code;
+  tm=setInterval(tick,100);tick();
+  start.t=setTimeout(()=>{$('#st').textContent='در حال وارد کردن خودکار کد...';let k=0;
+    ty=setInterval(()=>{if(k<6){ins[k].value=code[k];k++}else{clearInterval(ty);verify()}},320)},900);
+}
+function tick(){
+  const left=Math.max(0,exp-Date.now());
+  $('#bar').style.width=(left/300)+'%';
+  $('#t').textContent=Math.ceil(left/1000).toLocaleString('fa-IR')+' ثانیه تا انقضای کد';
+  if(!left){clearInterval(tm);if(!done){$('#code').textContent='••••••';$('#t').textContent='کد منقضی شد';$('#st').textContent='زمان کد تمام شد.';$('#st').style.color='#b5483a';$('#rs').hidden=false}}
+}
+function verify(){
+  if(done)return;
+  const v=ins.map(i=>i.value).join('');
+  if(Date.now()>exp){$('#st').textContent='کد منقضی شده است.';$('#st').style.color='#b5483a';$('#rs').hidden=false;return}
+  if(v!==code){$('#st').textContent='کد اشتباه است.';$('#st').style.color='#b5483a';return}
+  done=true;ins.forEach(i=>i.classList.add('ok'));
+  const users=ld('ts_users')||[];
+  if(!users.find(u=>u.id==pd.id))users.push({id:pd.id,kind:pd.kind,pwh:pd.pwh,created:new Date().toLocaleDateString('fa-IR')});
+  localStorage.setItem('ts_users',JSON.stringify(users));
+  localStorage.setItem('ts_session',JSON.stringify(pd.id));
+  localStorage.removeItem('ts_pending');
+  $('#st').textContent='✔ کد تایید شد؛ ثبت‌نام و ورود انجام شد';$('#st').style.color='#2f7d4f';
+  setTimeout(()=>location.href=pd.back||'index.html',1400);
+}
+if(pd&&pd.id)start();
+</script>
+</body>
+</html>
