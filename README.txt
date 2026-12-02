@@ -1,7 +1,17 @@
-Tabriz Shose - اصلاحات ورود و طراحی
+Tabriz Shose – latest website fixes
 
-1) فایل index.html را در ریشه مخزن shop-eva جایگزین کنید.
-2) verify.html را نیز در ریشه مخزن جایگزین کنید.
-3) نسخه Edge Function با اصلاح نام فیلد سؤال امنیتی و یکسان‌سازی حروف فارسی/عربی روی Supabase منتشر شد.
+Files:
+- index.html: updated main storefront page
+- verify.html: redirects to index.html (SMS verification is disabled)
 
-اصلاحات: هدر بدون هم‌پوشانی، مسیر زیگزاگ پررنگ‌تر کفش در موبایل، رفع ناسازگاری question_key و question، و نرمال‌سازی حروف ی/ي و ک/ك در پاسخ امنیتی.
+Latest visual fixes:
+- The hero shoe now follows a centered, smaller side-to-side path on desktop and mobile.
+- Scroll-based shoe movement uses smoother easing and a gentler follow response.
+- The headline “فقط کفش نیست، اصالتِ چرم است.” has been moved slightly lower.
+
+Upload:
+1. Open the GitHub repository v2gurd/shop-eva.
+2. Replace index.html and verify.html in the repository root with these files.
+3. Commit the changes and wait for GitHub Pages to redeploy.
+
+The Supabase authentication function does not need redeployment for these visual changes.

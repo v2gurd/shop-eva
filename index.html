@@ -115,7 +115,7 @@ header.stg .nv a:first-child{background:#fff;color:var(--ink)}header.stg .nv a:l
 .st{position:relative;min-height:100vh;color:#fff;background:radial-gradient(var(--gw) at var(--gc),rgba(86,145,250,.95),rgba(76,134,245,.55) 30%,transparent 70%),linear-gradient(90deg,#123FA6 0,transparent 24%,transparent 76%,#123FA6 100%),#1F5FE0}
 #hero,#s4{overflow:hidden}
 .st h1,.st h2,.bt,.hcta,.hf .disp{font-weight:800}
-.vh{position:absolute;left:calc(var(--u)*40);bottom:14vh;writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(var(--u)*62);line-height:1.2;white-space:nowrap;z-index:7}
+.vh{position:absolute;left:calc(var(--u)*40);bottom:10vh;writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(var(--u)*62);line-height:1.2;white-space:nowrap;z-index:7}
 .fl{position:absolute;z-index:7;background:#F4EFE4;color:#1A4FD6;font-weight:800;padding:calc(var(--u)*8) calc(var(--u)*22);border-radius:999px;font-size:calc(var(--u)*19);box-shadow:0 calc(var(--u)*14) calc(var(--u)*18) rgba(4,20,80,.3);animation:fy 5s ease-in-out infinite}
 .f1{left:22.5%;top:17%;--r:-8deg}.f2{left:68%;top:24%;--r:7deg;animation-delay:-1s}.f3{left:72%;top:45%;--r:-5deg;animation-delay:-2s}.f4{left:21%;top:62%;--r:-12deg;animation-delay:-3s}
 @keyframes fy{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(calc(var(--u)*-12)) rotate(var(--r))}}
@@ -205,7 +205,7 @@ footer{position:relative;z-index:7}
 /* Final mobile layout correction: keep the hero shoe centered and give every label its own lane. */
 @media (max-width:820px), (max-aspect-ratio:4/5){
   #hero{min-height:100svh;min-height:100dvh;}
-  #hero .vh{left:16px;right:16px;top:clamp(76px,10vh,94px);bottom:auto;width:auto;text-align:center;white-space:normal;writing-mode:horizontal-tb;transform:none;font-size:clamp(24px,6.6vw,31px);line-height:1.45;}
+  #hero .vh{left:16px;right:16px;top:clamp(88px,11.5vh,108px);bottom:auto;width:auto;text-align:center;white-space:normal;writing-mode:horizontal-tb;transform:none;font-size:clamp(24px,6.6vw,31px);line-height:1.45;}
   #hero .fl{width:max-content;max-width:42vw;white-space:nowrap;text-align:center;font-size:clamp(10px,2.8vw,12px);padding:5px 9px;}
   #hero .f1{left:5%;right:auto;top:27%;}
   #hero .f2{left:auto;right:5%;top:27%;}
@@ -603,17 +603,17 @@ const $=s=>document.querySelector(s);
 const hs=$('#hs'),hv=$('#hsv'),secs=['#hero','#s2','#s3','#s4'].map($),hd=$('header'),shw=$('#shopw'),mq=$('#mq');
 const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=()=>innerWidth<820||innerWidth/innerHeight<.8;
-const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.32,.55,.62,12],[.68,.51,.62,-12],[.32,.62,.62,14],[.68,.56,.62,-14]];
+const AD=[[.5,.47,.38,4],[.44,.55,.40,-3],[.56,.51,.40,3],[.5,.56,.38,-2]],AM=[[.5,.50,.62,3],[.43,.54,.62,-4],[.57,.52,.62,4],[.5,.56,.62,-2]];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 let AR=.6,cur=null,drag=0,last=performance.now(),st=last+250,ml=0,mo=0;
 document.fonts.ready.then(()=>{ml=mq.getComputedTextLength()/5});
 function tg(){const y=scrollY,tp=secs.map(e=>e.offsetTop),an=mob()?AM:AD;let i=0;for(let j=1;j<3;j++)if(y>=tp[j])i=j;
-const k=eio(cl((cl((y-tp[i])/(tp[i+1]-tp[i]))-.04)/.68)),a=an[i],b=an[i+1],p=a.map((v,n)=>v+(b[n]-v)*k);
+const raw=cl((cl((y-tp[i])/(tp[i+1]-tp[i]))-.04)/.68),k=raw*raw*raw*(raw*(raw*6-15)+10),a=an[i],b=an[i+1],p=a.map((v,n)=>v+(b[n]-v)*k);
 if(y>tp[3])p[1]-=(y-tp[3])/innerHeight;return p}
 function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;const p=tg();
-cur=cur?cur.map((v,n)=>v+(p[n]-v)*(1-Math.exp(-dt*7.5))):p.slice();
+cur=cur?cur.map((v,n)=>v+(p[n]-v)*(1-Math.exp(-dt*4.8))):p.slice();
 const W=innerWidth,H=innerHeight,w=cur[2]*W,h=w*AR,it=red?1:cl((now-st)/750),rise=(1-eo(it))*H*.95;
-drag*=Math.exp(-dt*2.2);const sw=red?0:Math.sin(now/1000*1.1)*24;
+drag*=Math.exp(-dt*3.0);const sw=red?0:Math.sin(now/1000*1.1)*24;
 hs.style.width=w+'px';hs.style.opacity=now<st?0:1;
 hs.style.transform=`translate3d(${cur[0]*W-w/2}px,${cur[1]*H-h/2+rise}px,0) rotate(${cur[3]}deg)`;
 hv.style.transform=`rotateY(${sw+drag}deg)`;
