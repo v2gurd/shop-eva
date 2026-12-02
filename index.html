@@ -234,7 +234,10 @@ footer{position:relative;z-index:7}
 
 <div class="tg" id="tg"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SB_URL="https://psvesfkxtmlnjyhphsfs.supabase.co", SB_KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s);
 const K={p:'ts_products',o:'ts_orders',c:'ts_cart',pw:'ts_pw'};
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
@@ -299,21 +302,19 @@ function inv(o,ok){return `<div class="inv"><div class="row" style="justify-cont
 <table style="margin-top:8px"><tr><th>ردیف</th><th>کالا</th><th>سایز</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${o.items.map((i,n)=>`<tr><td>${fa(n+1)}</td><td>${E(i.name)}</td><td>${i.s?fa(i.s):'-'}</td><td>${E(i.c)||'-'}</td><td>${fa(i.q)}</td><td>${fa(i.price)}</td><td>${fa(i.price*i.q)}</td></tr>`).join('')}</table>
 <div class="tot">مبلغ کل: ${pr(o.total)}</div></div><div class="row noprint" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 چاپ فاکتور</button><button class="btn l" onclick="closeM()">بستن</button></div>`}
 
-/* auth */
-const US=()=>ld('ts_users',[]);
-const me=()=>{const s=ld('ts_session',null);return s&&US().find(u=>u.id==s)||null};
-const norm=v=>{v=(v||'').trim();const e=v.toLowerCase();if(/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(e))return{id:e,kind:'email'};const d=v.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(/^(0098|98|0)?9\d{9}$/.test(d))return{id:'0'+d.slice(-10),kind:'phone'};return null};
-async function hp(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tabriz|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent('tabriz|'+p)))}}
-function ui(){const u=me();$('#ub').textContent=u?'👤 حساب من':'ورود / ثبت‌نام'}
-function acc(){const u=me();if(!u)return authM('login');M(`<h2>حساب من</h2><p dir="ltr" style="text-align:right;margin:8px 0">${E(u.id)}</p><div class="row"><button class="btn" onclick="myOrders()">سفارش‌های من</button><button class="btn l" onclick="logout()">خروج از حساب</button></div>`)}
-function authM(t){M(`<h2>${t=='login'?'ورود به حساب':'ثبت‌نام'}</h2><div class="row" style="margin:10px 0"><button class="tab ${t=='login'?'on':''}" onclick="authM('login')">ورود</button><button class="tab ${t=='reg'?'on':''}" onclick="authM('reg')">ثبت‌نام</button></div><input class="f" id="au" dir="ltr" placeholder="شماره موبایل یا ایمیل"><input class="f" id="ap" type="password" dir="ltr" placeholder="رمز عبور">${t=='reg'?'<input class="f" id="ap2" type="password" dir="ltr" placeholder="تکرار رمز عبور"><p style="font-size:.8rem;color:var(--mu);margin-bottom:8px">رمز حداقل ۶ کاراکتر باشد. پس از ارسال کد، صفحه تایید باز می‌شود.</p><button class="btn g" onclick="reg()">ارسال کد تایید</button>':'<button class="btn" onclick="login()">ورود</button>'}`)}
-async function login(){const n=norm($('#au').value);if(!n)return toast('شماره موبایل یا ایمیل نامعتبر است');const u=US().find(x=>x.id==n.id);if(!u||u.pwh!=await hp($('#ap').value))return toast('نام کاربری یا رمز عبور اشتباه است');sv('ts_session',u.id);closeM();ui();toast('وارد شدید');if(sessionStorage.goCheckout){delete sessionStorage.goCheckout;checkout()}}
-async function reg(){const n=norm($('#au').value);if(!n)return toast('شماره موبایل یا ایمیل نامعتبر است');const p=$('#ap').value;if(p.length<6)return toast('رمز حداقل ۶ کاراکتر باشد');if(p!=$('#ap2').value)return toast('رمز و تکرار آن یکسان نیست');if(US().find(x=>x.id==n.id))return toast('این حساب قبلاً ثبت شده است؛ وارد شوید');if(!sv('ts_pending',{id:n.id,kind:n.kind,pwh:await hp(p),back:'index.html'}))return;location.href='verify.html'}
-function logout(){sv('ts_session',null);ui();closeM();toast('از حساب خارج شدید')}
-function myOrders(){const u=me(),l=O.filter(o=>o.uid==u.id).reverse();M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${l.map(o=>`<div class="pl"><div><b>${o.id}</b> <small>${o.date}</small><br><small>${E(o.status)} · ${pr(o.total)}</small></div><button class="btn l s" onclick="M(inv(O.find(x=>x.id=='${o.id}')))">فاکتور</button></div>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی ثبت نکرده‌اید.</p>'}</div>`)}
-function checkout(){const u=me();if(!u){cartT(0);sessionStorage.goCheckout=1;toast('برای ثبت سفارش ابتدا وارد شوید');return authM('login')}checkout0();$('#cn1').value=u.name||'';if(u.kind=='phone')$('#cp').value=u.id}
-shop();cartR();ui();
-if(me()&&sessionStorage.goCheckout){delete sessionStorage.goCheckout;checkout()}
+/* Supabase phone OTP auth */
+let TS_USER=null;
+const me=()=>TS_USER?{id:TS_USER.phone||TS_USER.id,kind:'phone',name:TS_USER.user_metadata?.full_name||''}:null;
+const ui=()=>{$('#ub').textContent=me()?'👤 حساب من':'ورود / ثبت‌نام'};
+async function initAuth(){const {data}=await sb.auth.getSession();TS_USER=data.session?.user||null;ui();}
+function acc(){const u=me();if(!u)return authM();M(`<h2>حساب من</h2><p dir="ltr" style="text-align:right;margin:8px 0">${E(u.id)}</p><div class="row"><button class="btn" onclick="myOrders()">سفارش‌های من</button><button class="btn l" onclick="logout()">خروج از حساب</button></div>`)}
+function authM(){M(`<h2>ورود / ثبت‌نام با شماره موبایل</h2><p style="color:var(--mu);margin:8px 0">کد یک‌بارمصرف به شماره شما پیامک می‌شود.</p><input class="f" id="au" dir="ltr" inputmode="tel" placeholder="+989123456789"><button class="btn g" onclick="sendOtp()">ارسال کد تایید</button>`)}
+async function sendOtp(){const raw=$('#au').value.trim();const phone=raw.startsWith('+')?raw:('+98'+raw.replace(/^0/,''));if(!/^\+[1-9]\d{7,14}$/.test(phone))return toast('شماره را با کد کشور وارد کنید؛ مثال +989123456789');const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});if(error)return toast('ارسال پیامک ناموفق: '+error.message);sessionStorage.ts_phone=phone;location.href='verify.html'}
+async function logout(){await sb.auth.signOut();TS_USER=null;ui();closeM();toast('از حساب خارج شدید')}
+function myOrders(){const u=me(),l=O.filter(o=>String(o.uid||'')==u.id).reverse();M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${l.map(o=>`<div class="pl"><div><b>${o.id}</b> <small>${o.date}</small><br><small>${E(o.status)} · ${pr(o.total)}</small></div></div>`).join('')||'<p style="color:var(--mu)">سفارشی در این مرورگر ثبت نشده است.</p>'}</div>`)}
+function checkout(){const u=me();if(!u){cartT(0);sessionStorage.goCheckout=1;toast('برای ثبت سفارش ابتدا وارد شوید');return authM()}checkout0();$('#cn1').value=u.name||'';$('#cp').value=u.id}
+
+initAuth().then(()=>{shop();cartR();ui();if(me()&&sessionStorage.goCheckout){delete sessionStorage.goCheckout;checkout()}});
 </script>
 <script>
 (()=>{
@@ -355,6 +356,9 @@ function tryImg(l){const s=l.shift();if(!s){console.warn('hero-shoe image not fo
 const L=[];['','images/','assets/','img/'].forEach(d=>['hero-shoe.png','hero-shoe.png.png','hero-shoe.PNG','Hero-shoe.png','hero-shoe.webp','hero-shoe.jpg','hero-shoe.jpeg'].forEach(n=>L.push(d+n)));
 tryImg(L);
 })();
+</script>
+<script>
+(async()=>{try{const {data,error}=await sb.from('ts_site_settings').select('setting_value').eq('setting_key','hero_image_url').maybeSingle();if(error)throw error;const url=data?.setting_value;if(url){const im=document.getElementById('shoeimg');im.onload=()=>{im.style.display='block';const svg=document.querySelector('#hsv svg');if(svg)svg.style.display='none';const c=document.getElementById('cname');if(c)c.style.display='none';im.style.objectFit='contain';};im.src=url;}}catch(e){console.warn('Supabase hero:',e.message)}})();
 </script>
 </body>
 </html>
