@@ -350,8 +350,10 @@ const fp=P.find(avail)||P[0];
 if(fp){$('#hn').textContent=fp.name;$('#hp').textContent=pr(fp.price);$('#hb').onclick=()=>openP(fp.id)}else{$('#hfeat').style.display='none';$('#hb').style.display='none'}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.45});
 document.querySelectorAll('.cp').forEach(e=>io.observe(e));
-function tryImg(l){const s=l.shift();if(!s)return;const x=new Image();x.onload=()=>{const m=$('#shoeimg');m.src=s;m.style.display='block';$('#hsv svg').style.display='none';$('#cname').style.display='none';AR=x.naturalHeight/x.naturalWidth};x.onerror=()=>tryImg(l);x.src=s}
-tryImg(['hero-shoe.png','hero-shoe.webp','hero-shoe.jpg']);
+const dbg=m=>{if(!/debug/.test(location.search))return;const d=document.createElement('div');d.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:99;background:#000;color:#fff;padding:8px 16px;border-radius:12px;font:14px sans-serif;direction:ltr';d.textContent=m;document.body.appendChild(d)};
+function tryImg(l){const s=l.shift();if(!s){console.warn('hero-shoe image not found');dbg('hero-shoe NOT found (file name/location wrong, or old index.html)');return}const x=new Image();x.onload=()=>{const m=$('#shoeimg');m.src=s;m.style.display='block';$('#hsv svg').style.display='none';$('#cname').style.display='none';AR=x.naturalHeight/x.naturalWidth;dbg('hero-shoe OK: '+s+' '+x.naturalWidth+'x'+x.naturalHeight)};x.onerror=()=>tryImg(l);x.src=s}
+const L=[];['','images/','assets/','img/'].forEach(d=>['hero-shoe.png','hero-shoe.png.png','hero-shoe.PNG','Hero-shoe.png','hero-shoe.webp','hero-shoe.jpg','hero-shoe.jpeg'].forEach(n=>L.push(d+n)));
+tryImg(L);
 })();
 </script>
 </body>
