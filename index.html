@@ -603,7 +603,7 @@ const $=s=>document.querySelector(s);
 const hs=$('#hs'),hv=$('#hsv'),secs=['#hero','#s2','#s3','#s4'].map($),hd=$('header'),shw=$('#shopw'),mq=$('#mq');
 const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=()=>innerWidth<820||innerWidth/innerHeight<.8;
-const AD=[[.5,.47,.38,4],[.44,.55,.40,-3],[.56,.51,.40,3],[.5,.56,.38,-2]],AM=[[.5,.50,.62,3],[.43,.54,.62,-4],[.57,.52,.62,4],[.5,.56,.62,-2]];
+const AD=[[.5,.47,.38,4],[.36,.55,.40,-3],[.64,.51,.40,3],[.5,.56,.38,-2]],AM=[[.5,.50,.62,3],[.35,.54,.62,-4],[.65,.52,.62,4],[.5,.56,.62,-2]];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 let AR=.6,cur=null,drag=0,last=performance.now(),st=last+250,ml=0,mo=0;
 document.fonts.ready.then(()=>{ml=mq.getComputedTextLength()/5});
@@ -611,7 +611,7 @@ function tg(){const y=scrollY,tp=secs.map(e=>e.offsetTop),an=mob()?AM:AD;let i=0
 const raw=cl((cl((y-tp[i])/(tp[i+1]-tp[i]))-.04)/.68),k=raw*raw*raw*(raw*(raw*6-15)+10),a=an[i],b=an[i+1],p=a.map((v,n)=>v+(b[n]-v)*k);
 if(y>tp[3])p[1]-=(y-tp[3])/innerHeight;return p}
 function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;const p=tg();
-cur=cur?cur.map((v,n)=>v+(p[n]-v)*(1-Math.exp(-dt*4.8))):p.slice();
+cur=cur?cur.map((v,n)=>v+(p[n]-v)*(1-Math.exp(-dt*3.9))):p.slice();
 const W=innerWidth,H=innerHeight,w=cur[2]*W,h=w*AR,it=red?1:cl((now-st)/750),rise=(1-eo(it))*H*.95;
 drag*=Math.exp(-dt*3.0);const sw=red?0:Math.sin(now/1000*1.1)*24;
 hs.style.width=w+'px';hs.style.opacity=now<st?0:1;
