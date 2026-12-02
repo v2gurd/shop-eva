@@ -1,27 +1,38 @@
-# Tabriz Shose — Supabase integration
+TABRIZ SHOSE — بسته توسعه فروشگاه
+=================================
 
-## Files
-- `index.html`: storefront; phone-number OTP sign-in via Supabase Auth.
-- `verify.html`: verifies the SMS OTP using Supabase.
-- `admin.html`: manager login through Supabase email/password; hero and product image uploads to Supabase Storage.
-- `supabase-setup.sql`: creates the public site-settings table, the `ts-hero` Storage bucket, and restrictive admin policies.
-- `hero-shoe.png`: local fallback image already referenced by the existing hero animation.
+فایل‌ها:
+- index.html: نسخه فعلی فروشگاه و طراحی هدر سه‌بعدی
+- admin.html: نسخه پنل با فرم ورود نام کاربری/رمز و رابط تغییر مشخصات مدیر
+- verify.html: صفحه تأیید OTP قدیمی (فعلاً برای جریان ورود قبلی نگه داشته شده)
+- sql/001_store_backend.sql: ساختار سمت سرور محصولات، کارت‌ها، سفارش‌ها، رسیدها و مهلت پرداخت
+- supabase/functions/admin-username-auth/index.ts: سرویس ورود مدیر با نام کاربری و تغییر مشخصات
+- sql/legacy-setup.sql: تنظیمات قبلی ذخیره تصویر هدر
 
-## GitHub Pages
-Upload all files to the repository root, preserving these filenames. Enable GitHub Pages from the repository's main branch/root.
+پروژه Supabase فعلی:
+https://psvesfkxtmlnjyhphsfs.supabase.co
+Project ref: psvesfkxtmlnjyhphsfs
 
-## Supabase setup (required)
-The project URL and publishable key are already configured in the HTML:
-`https://psvesfkxtmlnjyhphsfs.supabase.co`
+مراحل راه‌اندازی:
+1) در Supabase → SQL Editor، فایل sql/001_store_backend.sql را کامل اجرا کن.
+2) از Supabase CLI تابع admin-username-auth را deploy کن:
+   supabase functions deploy admin-username-auth --no-verify-jwt
+3) فایل index.html و admin.html را در ریشه repository گیت‌هاب قرار بده.
+4) admin.html را باز کن → «راه‌اندازی اولیه مدیر»؛ کد یک‌بارمصرف راه‌اندازی را که در همین گفتگو داده شده وارد کن؛ نام کاربری Negar13 را وارد کن و رمز اولیه جدید و قوی (حداقل ۱۲ کاراکتر) را ثبت کن.
+5) این کد فقط برای ساخت اولین مدیر است و پس از ساخته‌شدن مدیر دیگر قابل استفاده نیست؛ بعد از آن با نام کاربری و رمز وارد شو.
 
-1. Open Supabase SQL Editor and run `supabase-setup.sql`.
-2. In Authentication → Providers → Phone, enable Phone.
-3. Configure an SMS provider. Supabase cannot deliver real SMS OTP until a provider is configured.
-4. In Authentication → Users, create the manager account with email/password.
-5. In SQL Editor, run the manager-role update statement at the end of `supabase-setup.sql`, replacing `manager@example.com` with the manager's actual email.
-6. In Authentication → URL Configuration, add the GitHub Pages website URL to the allowed redirect/site URLs if required.
+امنیت مدیر:
+- رمز در HTML یا localStorage ذخیره نمی‌شود.
+- شناسه ایمیل داخلی صرفاً برای سازگاری Supabase Auth در سرور ساخته می‌شود و کاربر با ایمیل وارد نمی‌شود.
+- کلید service_role نباید در فایل‌های سایت قرار بگیرد.
+- برای تغییر نام کاربری/رمز، از تنظیمات پنل استفاده کن.
+- رمز قبلی که در گفتگو نوشته شد را به‌عنوان رمز دائمی استفاده نکن؛ یک رمز جدید و قوی انتخاب کن.
 
-## Important scope / honesty
-This update moves customer sign-in and image storage to Supabase. Hero and product images are uploaded to the `ts-hero` bucket; the hero URL is read from `ts_site_settings`. Existing product records, cart, and order records in the supplied site are still stored in browser `localStorage`; they are **not yet migrated to shared Supabase database tables**. This means products/orders are not automatically shared across devices or browsers. The supplied SQL does not claim to migrate them.
+وضعیت تکمیل — شفاف:
+این بسته، طراحی فعلی سایت/پنل را نگه می‌دارد و زیرساخت دیتابیس سفارش، کارت بانکی تصادفی، مهلت ۳۰ دقیقه‌ای و رسید را در SQL آماده می‌کند. ورود مدیر با نام کاربری/رمز از Edge Function انجام می‌شود. اما فایل index.html فعلی هنوز checkout قدیمی مبتنی بر localStorage دارد و هنوز به RPC سفارش/آپلود رسید وصل نشده است. همین‌طور محصولات نمونه هنوز به جدول ts_store_products منتقل نشده‌اند. ورود مشتری با پرسش امنیتی و رمز هم هنوز جایگزین OTP قدیمی نشده است. بنابراین تا اتصال فرانت‌اند به این APIها و تست واقعی، فروشگاه را عملیاتی و آماده دریافت پول تلقی نکن.
 
-The admin role is checked from Supabase `app_metadata`, and Storage/table write policies also require that role. Never place a Supabase `service_role` secret in these HTML files; only the publishable key is included.
+محدودیت مهلت پرداخت:
+تابع ts_expire_unpaid_orders() سفارش‌های منقضی را علامت می‌زند. برای اجرای خودکار هر دقیقه باید pg_cron را در پروژه فعال و زمان‌بندی کنی؛ در هر صورت RPC ارسال رسید، انقضا را در سمت سرور بررسی می‌کند.
+
+نکته:
+این بسته به‌صورت خودکار روی GitHub یا Supabase منتشر نشده است. فایل‌ها باید آپلود و مراحل بالا اجرا شوند.
