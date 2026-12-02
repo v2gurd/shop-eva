@@ -227,6 +227,28 @@ footer{position:relative;z-index:7}
   .cp p{font-size:13px;line-height:1.8;margin-bottom:18px;max-width:100%;}
   .bt{font-size:14px;padding:10px 20px;}
 }
+
+/* Header layout repair: keep navigation and action buttons in their own lanes. */
+.hd{flex-wrap:nowrap;gap:12px}
+.hd .logo{margin-inline-end:0;flex:0 0 auto}
+.hd .nv{position:static;left:auto;transform:none;margin-inline:auto;flex:0 1 auto;white-space:nowrap}
+.hd .cb{flex:0 0 auto;white-space:nowrap}
+@media (min-width:821px) and (max-width:1080px){
+  .hd{gap:8px;padding-inline:14px}
+  .logo{font-size:1.42rem;letter-spacing:2px}
+  .nv{gap:5px}
+  .nv a{padding:7px 12px;font-size:.8rem}
+  .hd .cb{padding:8px 11px;font-size:.78rem}
+}
+@media (max-width:820px){
+  .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 12px;align-items:center}
+  .hd .logo{grid-column:1/-1;justify-self:center;text-align:center;font-size:1.35rem;line-height:1.05}
+  .hd .logo small{font-size:.58rem;margin-top:4px}
+  .hd .nv{display:none}
+  .hd .cb{width:100%;min-width:0;padding:8px 6px;font-size:clamp(11px,3vw,13px);line-height:1.5;text-align:center}
+  .hd .cb span{margin-right:4px;padding:0 6px}
+}
+
 </style>
 </head>
 <body>
@@ -482,7 +504,7 @@ async function loadRecoveryQuestion(){
   if(!/^[a-z0-9_]{3,24}$/.test(username))return toast('نام کاربری معتبر وارد کنید');
   try{
     const result=await customerAuth('question',{username});
-    const key=result.question_key||result.questionKey;
+    const key=result.question_key||result.question||result.questionKey;
     const label=CUSTOMER_QUESTIONS[key];
     if(!label)throw new Error('سؤال امنیتی این حساب دریافت نشد');
     $('#recoveryFields').innerHTML=`
@@ -581,7 +603,7 @@ const $=s=>document.querySelector(s);
 const hs=$('#hs'),hv=$('#hsv'),secs=['#hero','#s2','#s3','#s4'].map($),hd=$('header'),shw=$('#shopw'),mq=$('#mq');
 const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=()=>innerWidth<820||innerWidth/innerHeight<.8;
-const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.50,.57,.62,4],[.56,.59,.62,-5],[.44,.62,.62,5],[.56,.66,.62,-5]];
+const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.32,.55,.62,12],[.68,.51,.62,-12],[.32,.62,.62,14],[.68,.56,.62,-14]];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 let AR=.6,cur=null,drag=0,last=performance.now(),st=last+250,ml=0,mo=0;
 document.fonts.ready.then(()=>{ml=mq.getComputedTextLength()/5});
@@ -601,7 +623,7 @@ requestAnimationFrame(fr)}
 requestAnimationFrame(fr);
 const hdl=$('#hdl');let dn=false,px=0;
 hdl.onpointerdown=e=>{dn=true;px=e.clientX;hdl.setPointerCapture(e.pointerId)};
-hdl.onpointermove=e=>{if(dn){drag=cl(drag+(e.clientX-px)*.5,-70,70);px=e.clientX}};
+hdl.onpointermove=e=>{if(dn){drag=cl(drag+(e.clientX-px)*.85,-95,95);px=e.clientX}};
 hdl.onpointerup=hdl.onpointercancel=()=>dn=false;
 const CO=[['#6b4226','#2a1a10','قهوه‌ای تنباکویی'],['#34343a','#0d0d0f','مشکی کلاسیک'],['#d09a5c','#8a5426','عسلی روشن']];let ci=0;
 window.shoeCol=d=>{ci=(ci+d+3)%3;$('#u1').setAttribute('stop-color',CO[ci][0]);$('#u2').setAttribute('stop-color',CO[ci][1]);$('#cname').textContent='رنگ: '+CO[ci][2];drag+=d*60};
