@@ -398,7 +398,7 @@ const $=s=>document.querySelector(s);
 const hs=$('#hs'),hv=$('#hsv'),secs=['#hero','#s2','#s3','#s4'].map($),hd=$('header'),shw=$('#shopw'),mq=$('#mq');
 const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=()=>innerWidth<820||innerWidth/innerHeight<.8;
-const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.56,.37,.74,6],[.52,.74,.74,-5],[.5,.74,.74,6],[.52,.75,.76,-6]];
+const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.52,.40,.68,7],[.27,.58,.64,-6],[.74,.50,.62,8],[.30,.56,.64,-10]];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 let AR=.6,cur=null,drag=0,last=performance.now(),st=last+250,ml=0,mo=0;
 document.fonts.ready.then(()=>{ml=mq.getComputedTextLength()/5});

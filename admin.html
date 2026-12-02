@@ -100,6 +100,49 @@ th{background:#f4f7fc;color:var(--br2);font-weight:600}
 .inv h2{color:var(--br);font-weight:600}
 .tot{font-size:1.1rem;font-weight:600;text-align:left;margin-top:12px}
 @media print{body>*:not(#ov){display:none!important}#ov{position:static;background:none;display:block;backdrop-filter:none}#md{box-shadow:none;max-height:none;overflow:visible}.x,.noprint{display:none!important}}
+
+/* Responsive admin panel */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+button,input,select,textarea{max-width:100%}
+#md{width:min(780px,100%);max-width:100%;max-height:92svh;overflow:auto}
+.ac{width:100%;max-width:1050px;overflow-x:auto;padding:22px 18px}
+.ah{position:sticky;top:0;z-index:25;flex-wrap:wrap;padding:12px 14px;gap:8px}
+.ah b{flex:1 1 100%;margin:0}
+.ah .btn{white-space:nowrap}
+.pl,.ord{min-width:0;max-width:100%}
+.pl div{min-width:0;overflow-wrap:anywhere}
+.row>*{min-width:0;max-width:100%}
+table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
+@media(max-width:700px){
+  #lg{padding:56px 16px!important}
+  #lg h2{font-size:1.25rem}
+  .ah{display:flex;align-items:center;justify-content:flex-start}
+  .ah b{font-size:1rem}
+  .ah .btn{flex:1 1 calc(50% - 8px);text-align:center;padding:8px 10px;font-size:.78rem}
+  .ac{padding:16px 12px}
+  .ac h2{font-size:1.15rem;line-height:1.6}
+  .row{align-items:stretch;gap:8px}
+  .row>.f,.row>input,.row>select{flex:1 1 100%!important;width:100%!important}
+  .pl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px}
+  .pl img{width:52px;height:58px;grid-row:span 2}
+  .pl .btn{grid-column:span 1}
+  .ord{padding:12px;border-radius:14px}
+  .ord .row>*{flex:1 1 100%}
+  .ord .row .pr{margin-right:0!important}
+  .cr{flex-wrap:wrap}
+  .cr input[type=text]{min-width:120px}
+  .inv{padding:14px}
+  #ov{padding:8px;align-items:flex-end}
+  #md{padding:20px 14px;border-radius:18px 18px 10px 10px}
+  .btn{padding:10px 16px}
+  input.f,select.f,textarea.f{font-size:16px}
+}
+@media(max-width:380px){
+  .ah .btn{font-size:.72rem;padding:7px 8px}
+  .pl{grid-template-columns:44px minmax(0,1fr)}
+  .pl img{width:44px;height:50px}
+}
+
 </style>
 </head>
 <body>
