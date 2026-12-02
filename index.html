@@ -497,6 +497,7 @@ function inv(o,ok){
   <table style="margin-top:8px"><tr><th>ردیف</th><th>کالا</th><th>سایز</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${list.map((i,n)=>{const price=Number(i.unit_price??i.price??0),qty=Number(i.quantity??i.q??1);return `<tr><td>${fa(n+1)}</td><td>${E(i.product_name||i.name)}</td><td>${E(i.selected_size||i.s)||'-'}</td><td>${E(i.selected_color||i.c)||'-'}</td><td>${fa(qty)}</td><td>${fa(price)}</td><td>${fa(price*qty)}</td></tr>`}).join('')}</table>
   <div class="tot">مبلغ کل: ${pr(o.total)}</div>
   <div style="background:#f4f7fc;border-radius:14px;padding:14px;margin-top:14px"><b>اطلاعات کارت پرداخت</b><p dir="ltr" style="font-size:1.15rem;font-weight:700;letter-spacing:1px">${E(o.payment_card_snapshot||'-')}</p><p>${E(o.payment_holder_snapshot||'')}</p><small>مهلت پرداخت تا: ${o.expires_at?new Date(o.expires_at).toLocaleString('fa-IR'):'طبق هماهنگی فروشگاه'}</small></div>
+  ${o.receipt_path&&o.status!=='rejected'?'<p style="color:var(--ok);margin-top:12px">✔ رسید پرداخت برای این سفارش ارسال شده و در انتظار بررسی فروشگاه است.</p>':(o.status==='awaiting_payment'||o.status==='rejected')?`<div class="noprint" style="border:1px solid var(--ln);border-radius:14px;padding:14px;margin-top:14px"><b>ارسال رسید پرداخت</b><p style="color:var(--mu);font-size:.88rem;margin:5px 0 10px">پس از واریز وجه، تصویر رسید یا فایل PDF را انتخاب و ارسال کنید. فرمت‌های JPG، PNG، WebP و PDF تا ۱۰ مگابایت پذیرفته می‌شود.</p><input class="f" id="receiptFile-${E(o.id)}" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><button class="btn g" id="receiptBtn-${E(o.id)}" onclick="uploadOrderReceipt('${E(o.id)}')">واریز کردم؛ ارسال رسید</button></div>`:''}
   </div><div class="row noprint" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 چاپ فاکتور</button><button class="btn l" onclick="closeM()">بستن</button></div>`;
 }
 
@@ -688,25 +689,91 @@ async function myTickets(){
 async function myOrders(){
   try{
     const {data:{user},error:userError}=await sb.auth.getUser();
-    if(userError||!user)throw new Error('نشست ورود منقضی شده است؛ دوباره وارد شوید');
-    const {data,error}=await sb.from('ts_store_orders').select('*,ts_store_order_items(*)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
-    if(error)throw error;
+    if(userError||!user)throw new Error('نشست ورود منقضی شده است؛ دوباره وارد حساب شوید');
+
+    // Query orders and line items separately. This avoids PostgREST embedded-relation
+    // ambiguity and makes it clear whether the order query or the item query failed.
+    const {data:orders,error:ordersError}=await sb
+      .from('ts_store_orders')
+      .select('id,order_number,status,total,created_at')
+      .eq('user_id',user.id)
+      .order('created_at',{ascending:false})
+      .limit(100);
+    if(ordersError)throw new Error('خواندن سفارش‌ها: '+ordersError.message);
+
+    const orderIds=(orders||[]).map(o=>o.id);
+    let itemRows=[];
+    if(orderIds.length){
+      const {data,error:itemsError}=await sb
+        .from('ts_store_order_items')
+        .select('id,order_id,product_name,quantity,unit_price,selected_size,selected_color')
+        .in('order_id',orderIds);
+      if(itemsError)throw new Error('خواندن اقلام سفارش: '+itemsError.message);
+      itemRows=data||[];
+    }
+    const byOrder=new Map();
+    itemRows.forEach(i=>{if(!byOrder.has(i.order_id))byOrder.set(i.order_id,[]);byOrder.get(i.order_id).push(i)});
     const labels={awaiting_payment:'در انتظار پرداخت',receipt_submitted:'رسید ارسال شده',paid:'پرداخت تأیید شد',preparing:'در حال آماده‌سازی',shipped:'ارسال شده',delivered:'تحویل شده',rejected:'رسید رد شد',expired:'منقضی شده',cancelled:'لغو شده'};
-    M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${(data||[]).map(o=>`
-      <article class="ord"><div class="row" style="justify-content:space-between"><b>سفارش #${fa(o.order_number)}</b><small>${new Date(o.created_at).toLocaleString('fa-IR')}</small></div>
-      <p><b>${labels[o.status]||E(o.status)}</b> · ${pr(o.total)}</p>
-      <p>${(o.ts_store_order_items||[]).map(i=>`${E(i.product_name)} × ${fa(i.quantity)} · ${pr(i.unit_price)}`).join('<br>')}</p>
-      <button class="btn l s" onclick="showMyOrder('${o.id}')">مشاهده فاکتور و اطلاعات پرداخت</button></article>`).join('')||'<p style="color:var(--mu)">هنوز سفارشی برای این حساب ثبت نشده است.</p>'}</div>`);
-  }catch(e){toast('دریافت سفارش‌ها ناموفق بود: '+(e.message||'خطای سرور'))}
+
+    M(`<h2>سفارش‌های من</h2>
+      <p style="color:var(--mu);margin:5px 0 12px">${fa(orders?.length||0)} سفارش ثبت‌شده در حساب شما</p>
+      <div style="margin-top:12px">${(orders||[]).map(o=>{
+        const lines=byOrder.get(o.id)||[];
+        return `<article class="ord">
+          <div class="row" style="justify-content:space-between"><b>سفارش #${fa(o.order_number)}</b><small>${new Date(o.created_at).toLocaleString('fa-IR')}</small></div>
+          <p><b>${labels[o.status]||E(o.status)}</b> · ${pr(o.total)}</p>
+          <p>${lines.map(i=>`${E(i.product_name)} × ${fa(i.quantity)} · ${pr(i.unit_price)}`).join('<br>')||'<small style="color:var(--mu)">جزئیات اقلام برای این سفارش پیدا نشد.</small>'}</p>
+          <button class="btn l s" onclick="showMyOrder('${o.id}')">مشاهده فاکتور و اطلاعات پرداخت</button>
+        </article>`;
+      }).join('')||'<p style="color:var(--mu)">هنوز سفارشی برای این حساب در دیتابیس ثبت نشده است.</p>'}</div>
+      <div class="row" style="margin-top:12px"><button class="btn l s" onclick="acc()">بازگشت به حساب</button><button class="btn l s" onclick="myOrders()">به‌روزرسانی فهرست</button></div>`);
+  }catch(e){
+    console.error('myOrders failed:',e);
+    M(`<h2>سفارش‌های من</h2><p style="color:var(--no);margin:12px 0">دریافت سفارش‌ها ناموفق بود.</p><p style="font-size:.88rem;color:var(--mu);direction:ltr;word-break:break-word">${E(e.message||e)}</p><button class="btn l s" onclick="myOrders()">تلاش دوباره</button>`);
+  }
 }
 async function showMyOrder(id){
   try{
     const {data:{user},error:userError}=await sb.auth.getUser();
     if(userError||!user)throw new Error('نشست ورود منقضی شده است؛ دوباره وارد شوید');
-    const {data,error}=await sb.from('ts_store_orders').select('*,ts_store_order_items(*)').eq('id',id).eq('user_id',user.id).single();
-    if(error)throw error;
-    M(inv({...data,items:data.ts_store_order_items||[]},false));
-  }catch(e){toast('نمایش سفارش ناموفق بود: '+e.message)}
+    const {data:order,error:orderError}=await sb.from('ts_store_orders')
+      .select('*').eq('id',id).eq('user_id',user.id).single();
+    if(orderError)throw orderError;
+    const {data:lines,error:linesError}=await sb.from('ts_store_order_items')
+      .select('*').eq('order_id',id);
+    if(linesError)throw linesError;
+    M(inv({...order,items:lines||[]},false));
+  }catch(e){
+    console.error('showMyOrder failed:',e);
+    toast('نمایش سفارش ناموفق بود: '+(e.message||'خطای سرور'));
+  }
+}
+
+/* Customer bank-transfer receipt upload: private Storage bucket + owner-only order update. */
+async function uploadOrderReceipt(orderId){
+  const input=$('#receiptFile-'+orderId),button=$('#receiptBtn-'+orderId),file=input?.files?.[0];
+  if(!file)return toast('ابتدا تصویر یا PDF رسید واریز را انتخاب کنید');
+  const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
+  if(!allowed.includes(file.type))return toast('فرمت فایل مجاز نیست؛ JPG، PNG، WebP یا PDF انتخاب کنید');
+  if(file.size>10*1024*1024)return toast('حجم رسید نباید بیشتر از ۱۰ مگابایت باشد');
+  try{
+    if(button){button.disabled=true;button.textContent='در حال ارسال رسید...'}
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError||!user)throw new Error('نشست ورود منقضی شده است؛ دوباره وارد حساب شوید');
+    const {data:order,error:orderError}=await sb.from('ts_store_orders').select('id,status,receipt_path').eq('id',orderId).eq('user_id',user.id).single();
+    if(orderError)throw orderError;
+    if(!['awaiting_payment','rejected'].includes(order.status))throw new Error('وضعیت این سفارش اجازه ارسال رسید جدید نمی‌دهد');
+    if(order.receipt_path&&order.status!=='rejected')throw new Error('برای این سفارش قبلاً رسید ارسال شده است');
+    const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'pdf';
+    const path=`${user.id}/${order.id}/${Date.now()}.${ext}`;
+    const {error:uploadError}=await sb.storage.from('ts-receipts').upload(path,file,{upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const {error:updateError}=await sb.from('ts_store_orders').update({receipt_path:path,status:'receipt_submitted'}).eq('id',order.id).eq('user_id',user.id);
+    if(updateError){await sb.storage.from('ts-receipts').remove([path]);throw updateError}
+    toast('رسید با موفقیت ارسال شد و برای بررسی مدیر ثبت شد');
+    await showMyOrder(order.id);
+  }catch(e){toast('ارسال رسید ناموفق بود: '+(e.message||'خطای سرور'))}
+  finally{if(button){button.disabled=false;button.textContent='واریز کردم؛ ارسال رسید'}}
 }
 function checkout(){
   const u=me();
