@@ -1,21 +1,16 @@
-# تغییر ورود Tabriz Shose به نام کاربری و رمز عبور
+Tabriz Shose — customer authentication update
 
-این بسته برای نسخه فعلی مخزن `v2gurd/shop-eva` آماده شده است.
+Files:
+- index.html: complete storefront with the existing design and mobile layout preserved; customer authentication now uses username/password and security-question recovery (no SMS/OTP).
+- verify.html: redirects any old SMS verification URL back to index.html.
 
-## فایل‌ها
-- `auth-replacement.js`: کد کامل جایگزین بخش احراز هویت فعلی در `index.html`
-- `verify.html`: جایگزین صفحه تأیید پیامک؛ آن را در ریشه مخزن آپلود کنید.
+Upload both files to the root of the shop-eva GitHub Pages repository, replacing the existing index.html and verify.html.
 
-## روش اعمال
-1. در GitHub فایل `index.html` را باز کنید و Edit را بزنید.
-2. در کد، از خطی که با `/* Supabase phone OTP auth */` شروع می‌شود تا انتهای `initAuth().then(async()=>{ ... });` را کامل حذف کنید.
-3. تمام محتوای `auth-replacement.js` را دقیقاً در همان محل قرار دهید.
-4. فایل `verify.html` این بسته را در ریشه مخزن جایگزین فایل قبلی کنید.
-5. Commit کنید و بعد سایت را با پاک‌کردن کش مرورگر باز کنید.
+The frontend calls the already-deployed Supabase Edge Function:
+https://psvesfkxtmlnjyhphsfs.supabase.co/functions/v1/customer-username-auth
 
-## نکته‌های مهم
-- این نسخه از تابع Edge Function با آدرس `customer-username-auth` و جدول `public.ts_customer_accounts` استفاده می‌کند.
-- پیامک و OTP در رابط ورود استفاده نمی‌شود.
-- شماره تماس هنگام ثبت سفارش جداگانه از مشتری گرفته می‌شود؛ نام کاربری به‌عنوان شماره تلفن قرار نمی‌گیرد.
-- کد عمداً کل `index.html` را بازنویسی نمی‌کند تا طراحی و بخش‌های دیگر سایت دست‌نخورده بمانند.
-- قبل از تحویل نهایی، ثبت‌نام، ورود، بازیابی رمز، ثبت تیکت و ثبت سفارش را روی یک حساب آزمایشی بررسی کنید.
+Registration password policy: at least 12 characters with lowercase, uppercase, number, and symbol.
+Username policy: 3–24 lowercase English letters, digits, or underscore.
+Security answers are submitted to the server for salted hashing and verification; no SMS OTP is used.
+
+Important: this package does not contain any Supabase service-role key. The public publishable key is used only for the browser request to the Edge Function.

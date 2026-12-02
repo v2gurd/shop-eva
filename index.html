@@ -201,6 +201,32 @@ footer{position:relative;z-index:7}
   .cp p{font-size:14px;line-height:1.85;max-width:100%}
 }
 
+
+/* Final mobile layout correction: keep the hero shoe centered and give every label its own lane. */
+@media (max-width:820px), (max-aspect-ratio:4/5){
+  #hero{min-height:100svh;min-height:100dvh;}
+  #hero .vh{left:16px;right:16px;top:clamp(76px,10vh,94px);bottom:auto;width:auto;text-align:center;white-space:normal;writing-mode:horizontal-tb;transform:none;font-size:clamp(24px,6.6vw,31px);line-height:1.45;}
+  #hero .fl{width:max-content;max-width:42vw;white-space:nowrap;text-align:center;font-size:clamp(10px,2.8vw,12px);padding:5px 9px;}
+  #hero .f1{left:5%;right:auto;top:27%;}
+  #hero .f2{left:auto;right:5%;top:27%;}
+  #hero .f3{left:5%;right:auto;top:35%;}
+  #hero .f4{left:auto;right:5%;top:35%;}
+  #hero .ring{left:50%;top:62%;width:94vw;height:42px;transform:translate(-50%,-50%);}
+  #hero .hdl{left:50%;top:62%;width:27px;height:27px;}
+  #hero .rv{left:16px;right:16px;top:auto;bottom:15%;width:auto;text-align:center;font-size:11px;line-height:1.65;}
+  #hero .ar{left:16px;right:auto;top:auto;bottom:5.5%;gap:7px;}
+  #hero .ar button{width:36px;height:36px;font-size:19px;}
+  #hero .cname{left:50%;right:auto;top:auto;bottom:6.5%;transform:translateX(-50%);font-size:10px;}
+  #hero .hcta{left:auto;right:16px;top:auto;bottom:5%;height:38px;padding:0 14px;font-size:13px;transform:none;}
+  #hs{z-index:6;}
+  #hsv img{max-width:none;object-fit:contain;}
+  #s2,#s3,#s4{min-height:100svh;min-height:100dvh;}
+  .cp.r,.cp.l{left:20px;right:20px;width:auto;}
+  .cp{top:clamp(104px,15vh,132px);transform:none;}
+  .cp h2{font-size:clamp(28px,7.8vw,36px);line-height:1.38;margin-bottom:12px;}
+  .cp p{font-size:13px;line-height:1.8;margin-bottom:18px;max-width:100%;}
+  .bt{font-size:14px;padding:10px 20px;}
+}
 </style>
 </head>
 <body>
@@ -339,10 +365,150 @@ function inv(o,ok){return `<div class="inv"><div class="row" style="justify-cont
 <table style="margin-top:8px"><tr><th>ردیف</th><th>کالا</th><th>سایز</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${o.items.map((i,n)=>`<tr><td>${fa(n+1)}</td><td>${E(i.name)}</td><td>${i.s?fa(i.s):'-'}</td><td>${E(i.c)||'-'}</td><td>${fa(i.q)}</td><td>${fa(i.price)}</td><td>${fa(i.price*i.q)}</td></tr>`).join('')}</table>
 <div class="tot">مبلغ کل: ${pr(o.total)}</div></div><div class="row noprint" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 چاپ فاکتور</button><button class="btn l" onclick="closeM()">بستن</button></div>`}
 
-/* Supabase phone OTP auth */
+/* Username/password + security-question authentication (no SMS / OTP) */
+const CUSTOMER_AUTH_URL='https://psvesfkxtmlnjyhphsfs.supabase.co/functions/v1/customer-username-auth';
+const CUSTOMER_QUESTIONS={
+  best_friend:'اسم اولین دوست صمیمی‌ات چه بود؟',
+  first_phone:'اولین گوشی‌ات چه مدلی بود؟',
+  birth_city:'در کدام شهر به دنیا آمدی؟',
+  first_pet:'اسم اولین حیوان خانگی‌ات چه بود؟'
+};
 let TS_USER=null;
-const me=()=>TS_USER?{id:TS_USER.phone||TS_USER.id,kind:'phone',name:TS_USER.user_metadata?.full_name||''}:null;
+const me=()=>TS_USER?{id:TS_USER.id,kind:'username',name:TS_USER.user_metadata?.username||''}:null;
 const ui=()=>{$('#ub').textContent=me()?'👤 حساب من':'ورود / ثبت‌نام'};
+
+async function customerAuth(action,payload={}){
+  const response=await fetch(CUSTOMER_AUTH_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':'sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H'},
+    body:JSON.stringify({action,...payload})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||result.message||'درخواست ناموفق بود');
+  const session=result.session||result;
+  if(session.access_token&&session.refresh_token){
+    const {data,error}=await sb.auth.setSession({
+      access_token:session.access_token,
+      refresh_token:session.refresh_token
+    });
+    if(error)throw error;
+    TS_USER=data.user||data.session?.user||null;
+    ui();
+  }
+  return result;
+}
+async function initAuth(){
+  const {data}=await sb.auth.getSession();
+  TS_USER=data.session?.user||null;
+  ui();
+  sb.auth.onAuthStateChange((_event,session)=>{
+    TS_USER=session?.user||null;
+    ui();
+  });
+}
+function acc(){
+  const u=me();
+  if(!u)return authM();
+  M(`<h2>حساب من</h2>
+    <p style="margin:8px 0">نام کاربری: <b dir="ltr">${E(u.name)}</b></p>
+    <div class="row">
+      <button class="btn" onclick="myOrders()">سفارش‌های من</button>
+      <button class="btn l" onclick="myTickets()">تیکت‌های من</button>
+      <button class="btn l" onclick="logout()">خروج از حساب</button>
+    </div>`);
+}
+function authM(){
+  M(`<h2>ورود به حساب</h2>
+    <p style="color:var(--mu);margin:7px 0 12px">با نام کاربری و رمز عبور وارد شوید. ورود با پیامک فعال نیست.</p>
+    <input class="f" id="authUsername" dir="ltr" autocomplete="username" maxlength="24" placeholder="نام کاربری">
+    <input class="f" id="authPassword" dir="ltr" type="password" autocomplete="current-password" placeholder="رمز عبور">
+    <button class="btn g" onclick="loginCustomer()">ورود</button>
+    <div class="row" style="margin-top:12px">
+      <button class="btn l s" onclick="signupM()">ساخت حساب جدید</button>
+      <button class="btn l s" onclick="recoverM()">بازیابی رمز عبور</button>
+    </div>`);
+}
+function signupM(){
+  M(`<h2>ساخت حساب مشتری</h2>
+    <p style="color:var(--mu);margin:7px 0 12px">رمز عبور باید حداقل ۱۲ کاراکتر و شامل حروف کوچک و بزرگ، عدد و نماد باشد.</p>
+    <input class="f" id="suUsername" dir="ltr" autocomplete="username" maxlength="24" placeholder="نام کاربری انگلیسی">
+    <input class="f" id="suPassword" dir="ltr" type="password" autocomplete="new-password" placeholder="رمز عبور قوی">
+    <select class="f" id="suQuestion">
+      <option value="">سؤال امنیتی را انتخاب کنید</option>
+      <option value="best_friend">اسم اولین دوست صمیمی‌ات چه بود؟</option>
+      <option value="first_phone">اولین گوشی‌ات چه مدلی بود؟</option>
+      <option value="birth_city">در کدام شهر به دنیا آمدی؟</option>
+      <option value="first_pet">اسم اولین حیوان خانگی‌ات چه بود؟</option>
+    </select>
+    <input class="f" id="suAnswer" maxlength="120" placeholder="پاسخ سؤال امنیتی">
+    <button class="btn g" onclick="signupCustomer()">ساخت حساب</button>
+    <button class="btn l s" style="margin-right:8px" onclick="authM()">بازگشت</button>`);
+}
+async function signupCustomer(){
+  const username=$('#suUsername').value.trim().toLowerCase();
+  const password=$('#suPassword').value;
+  const question_key=$('#suQuestion').value;
+  const answer=$('#suAnswer').value.trim();
+  if(!/^[a-z0-9_]{3,24}$/.test(username))return toast('نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا _ باشد');
+  if(password.length<12||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password))return toast('رمز باید حداقل ۱۲ کاراکتر و شامل حروف کوچک و بزرگ، عدد و نماد باشد');
+  if(!question_key||!answer)return toast('سؤال امنیتی و پاسخ آن را وارد کنید');
+  try{
+    await customerAuth('signup',{username,password,question_key,answer});
+    closeM();toast('حساب شما با موفقیت ساخته شد');
+    if(sessionStorage.goCheckout){delete sessionStorage.goCheckout;checkout()}
+    if(sessionStorage.ts_support_after_login){delete sessionStorage.ts_support_after_login;supportM()}
+  }catch(e){toast(e.message||'ساخت حساب ناموفق بود')}
+}
+async function loginCustomer(){
+  const username=$('#authUsername').value.trim().toLowerCase();
+  const password=$('#authPassword').value;
+  if(!username||!password)return toast('نام کاربری و رمز عبور را وارد کنید');
+  try{
+    await customerAuth('login',{username,password});
+    closeM();toast('با موفقیت وارد شدید');
+    if(sessionStorage.goCheckout){delete sessionStorage.goCheckout;checkout()}
+    if(sessionStorage.ts_support_after_login){delete sessionStorage.ts_support_after_login;supportM()}
+  }catch(e){toast(e.message||'ورود ناموفق بود')}
+}
+function recoverM(){
+  M(`<h2>بازیابی رمز عبور</h2>
+    <input class="f" id="reUsername" dir="ltr" maxlength="24" placeholder="نام کاربری">
+    <button class="btn l" onclick="loadRecoveryQuestion()">نمایش سؤال امنیتی</button>
+    <div id="recoveryFields" style="margin-top:12px"></div>
+    <button class="btn l s" style="margin-top:10px" onclick="authM()">بازگشت</button>`);
+}
+async function loadRecoveryQuestion(){
+  const username=$('#reUsername').value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,24}$/.test(username))return toast('نام کاربری معتبر وارد کنید');
+  try{
+    const result=await customerAuth('question',{username});
+    const key=result.question_key||result.questionKey;
+    const label=CUSTOMER_QUESTIONS[key];
+    if(!label)throw new Error('سؤال امنیتی این حساب دریافت نشد');
+    $('#recoveryFields').innerHTML=`
+      <label class="lb">${E(label)}</label>
+      <input class="f" id="reAnswer" maxlength="120" placeholder="پاسخ سؤال امنیتی">
+      <input class="f" id="reNewPassword" type="password" dir="ltr" autocomplete="new-password" placeholder="رمز عبور جدید و قوی">
+      <button class="btn g" onclick="recoverCustomer()">ثبت رمز جدید</button>`;
+  }catch(e){toast(e.message||'دریافت سؤال ناموفق بود')}
+}
+async function recoverCustomer(){
+  const username=$('#reUsername').value.trim().toLowerCase();
+  const answer=$('#reAnswer')?.value.trim()||'';
+  const new_password=$('#reNewPassword')?.value||'';
+  if(!answer||!new_password)return toast('پاسخ سؤال و رمز جدید را وارد کنید');
+  if(new_password.length<12||!/[a-z]/.test(new_password)||!/[A-Z]/.test(new_password)||!/[0-9]/.test(new_password)||!/[^A-Za-z0-9]/.test(new_password))return toast('رمز باید حداقل ۱۲ کاراکتر و شامل حروف کوچک و بزرگ، عدد و نماد باشد');
+  try{
+    await customerAuth('recover',{username,answer,new_password});
+    closeM();toast('رمز عبور تغییر کرد و وارد حساب شدید');
+    if(sessionStorage.goCheckout){delete sessionStorage.goCheckout;checkout()}
+    if(sessionStorage.ts_support_after_login){delete sessionStorage.ts_support_after_login;supportM()}
+  }catch(e){toast(e.message||'بازیابی رمز ناموفق بود')}
+}
+async function logout(){
+  await sb.auth.signOut();
+  TS_USER=null;ui();closeM();toast('از حساب خارج شدید');
+}
 
 /* Support tickets — stored in Supabase and tied to the signed-in customer. */
 function supportM(){
@@ -361,7 +527,7 @@ async function submitTicket(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session?.user)return toast('ابتدا وارد حساب کاربری شوید');
     const {error}=await sb.from('ts_support_tickets').insert({
-      user_id:session.user.id,phone:session.user.phone||'',subject,message
+      user_id:session.user.id,phone:'',subject,message
     });
     if(error)throw error;
     toast('تیکت با موفقیت ثبت شد');myTickets();
@@ -384,13 +550,18 @@ async function myTickets(){
   }catch(e){toast('دریافت تیکت‌ها ناموفق بود: '+(e.message||'خطای سرور'))}
 }
 
-async function initAuth(){const {data}=await sb.auth.getSession();TS_USER=data.session?.user||null;ui();}
-function acc(){const u=me();if(!u)return authM();M(`<h2>حساب من</h2><p dir="ltr" style="text-align:right;margin:8px 0">${E(u.id)}</p><div class="row"><button class="btn" onclick="myOrders()">سفارش‌های من</button><button class="btn l" onclick="logout()">خروج از حساب</button></div>`)}
-function authM(){M(`<h2>ورود / ثبت‌نام با شماره موبایل</h2><p style="color:var(--mu);margin:8px 0">کد یک‌بارمصرف به شماره شما پیامک می‌شود.</p><input class="f" id="au" dir="ltr" inputmode="tel" placeholder="+989123456789"><button class="btn g" onclick="sendOtp()">ارسال کد تایید</button>`)}
-async function sendOtp(){const raw=$('#au').value.trim();const phone=raw.startsWith('+')?raw:('+98'+raw.replace(/^0/,''));if(!/^\+[1-9]\d{7,14}$/.test(phone))return toast('شماره را با کد کشور وارد کنید؛ مثال +989123456789');const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});if(error)return toast('ارسال پیامک ناموفق: '+error.message);sessionStorage.ts_phone=phone;location.href='verify.html'}
-async function logout(){await sb.auth.signOut();TS_USER=null;ui();closeM();toast('از حساب خارج شدید')}
-function myOrders(){const u=me(),l=O.filter(o=>String(o.uid||'')==u.id).reverse();M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${l.map(o=>`<div class="pl"><div><b>${o.id}</b> <small>${o.date}</small><br><small>${E(o.status)} · ${pr(o.total)}</small></div></div>`).join('')||'<p style="color:var(--mu)">سفارشی در این مرورگر ثبت نشده است.</p>'}</div>`)}
-function checkout(){const u=me();if(!u){cartT(0);sessionStorage.goCheckout=1;toast('برای ثبت سفارش ابتدا وارد شوید');return authM()}checkout0();$('#cn1').value=u.name||'';$('#cp').value=u.id}
+function myOrders(){
+  const u=me(),l=O.filter(o=>String(o.uid||'')==u.id).reverse();
+  M(`<h2>سفارش‌های من</h2><div style="margin-top:12px">${l.map(o=>`<div class="pl"><div><b>${o.id}</b> <small>${o.date}</small><br><small>${E(o.status)} · ${pr(o.total)}</small></div></div>`).join('')||'<p style="color:var(--mu)">سفارشی در این مرورگر ثبت نشده است.</p>'}</div>`);
+}
+function checkout(){
+  const u=me();
+  if(!u){cartT(0);sessionStorage.goCheckout=1;toast('برای ثبت سفارش ابتدا وارد شوید');return authM()}
+  checkout0();
+  $('#cn1').value=u.name||'';
+  /* Customer username is not a phone number: keep the delivery phone field empty. */
+  $('#cp').value='';
+}
 
 initAuth().then(async()=>{
   shop();cartR();ui();
@@ -410,7 +581,7 @@ const $=s=>document.querySelector(s);
 const hs=$('#hs'),hv=$('#hsv'),secs=['#hero','#s2','#s3','#s4'].map($),hd=$('header'),shw=$('#shopw'),mq=$('#mq');
 const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=()=>innerWidth<820||innerWidth/innerHeight<.8;
-const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.34,.40,.58,7],[.68,.49,.58,-6],[.34,.61,.58,8],[.68,.72,.58,-7]];
+const AD=[[.5,.47,.38,7],[.27,.58,.44,-6],[.74,.5,.40,8],[.3,.56,.42,-10]],AM=[[.50,.57,.62,4],[.56,.59,.62,-5],[.44,.62,.62,5],[.56,.66,.62,-5]];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 let AR=.6,cur=null,drag=0,last=performance.now(),st=last+250,ml=0,mo=0;
 document.fonts.ready.then(()=>{ml=mq.getComputedTextLength()/5});
