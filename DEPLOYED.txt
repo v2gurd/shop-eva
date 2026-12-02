@@ -1,9 +1,6 @@
-وضعیت واقعی استقرار در 2026-12-02
---------------------------------
-Supabase project: psvesfkxtmlnjyhphsfs (ACTIVE_HEALTHY)
-Database migration: tabriz_shose_store_backend — SUCCESS
-Edge Function: admin-username-auth — ACTIVE, version 2
-Function URL: https://psvesfkxtmlnjyhphsfs.supabase.co/functions/v1/admin-username-auth
-
-توجه: حساب مدیر هنوز bootstrap نشده است. فایل admin.html را در GitHub جایگزین کن، وارد admin.html شو و «راه‌اندازی اولیه مدیر» را اجرا کن.
-همچنین صفحه فروشگاه index.html هنوز به جدول‌ها و توابع سفارش متصل نشده؛ زیرساخت سرور آماده است، اما مسیر کامل خرید/آپلود رسید/تأیید مدیر هنوز باید به فرانت‌اند وصل و تست شود.
+Supabase project: psvesfkxtmlnjyhphsfs
+Edge Function: admin-username-auth
+Deployed version: 3 (ACTIVE)
+Database table privileges: fixed and applied
+Admin account: not created yet; use the one-time setup code in README-FA.txt
+Storefront integration: incomplete; see README-FA.txt for exact scope.
