@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ساخت حساب مدیر Tabriz Shose</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f4f6;color:#171717;font-family:Tahoma,Arial,sans-serif;padding:20px}
+main{width:min(100%,440px);background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:26px;box-shadow:0 15px 45px #0000000d}
+h1{font-size:21px;margin:0 0 12px}p{line-height:1.9;color:#525252;font-size:14px}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:#171717;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}#result{margin-top:16px;padding:12px;border-radius:10px;background:#f5f5f5;white-space:pre-wrap;line-height:1.8;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>ساخت حساب مدیر فروشگاه</h1>
+<p>با زدن دکمه، حساب مدیر دوم در Supabase ساخته می‌شود. این عملیات فقط برای یک حساب مشخص تنظیم شده است.</p>
+<button id="go">ساخت حساب مدیر Negar14</button>
+<div id="result">آماده اجرا</div>
+</main>
+<script>
+const endpoint="https://psvesfkxtmlnjyhphsfs.supabase.co/functions/v1/admin-username-auth";
+const publishableKey="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
+const provisionToken="HXMwYXwKfmUAON7_D6QIHid0YWNrEGYB_RZhle3Mg5U";
+document.getElementById("go").addEventListener("click",async()=>{
+ const b=document.getElementById("go"),out=document.getElementById("result");
+ b.disabled=true;out.textContent="در حال ساخت حساب...";
+ try{
+  const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":publishableKey},body:JSON.stringify({action:"provision",provision_token:provisionToken,username:"Negar14",password:"Negar123Negar123"})});
+  const data=await res.json();
+  if(!res.ok||!data.ok)throw new Error(data.error||data.detail||"ساخت حساب ناموفق بود");
+  out.textContent="حساب مدیر Negar14 با موفقیت ساخته شد. اکنون وارد پنل مدیریت شو.";
+  b.textContent="حساب ساخته شد";
+ }catch(e){out.textContent="خطا: "+e.message;b.disabled=false;}
+});
+</script>
+</body>
+</html>
