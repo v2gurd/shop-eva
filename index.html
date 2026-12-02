@@ -274,6 +274,18 @@ html.mo{scrollbar-gutter:stable}
 }
 @media print{#md{display:block;overflow:visible;max-height:none!important}#md .mb{overflow:visible;padding:0}#md .mt{display:none!important}html.mo,body.mo{overflow:visible}}
 
+
+.favbtn{position:absolute;top:12px;left:12px;z-index:4;width:38px;height:38px;border-radius:50%;background:#fff;color:#b52f50;border:1px solid var(--ln);font-size:22px;box-shadow:0 4px 14px #0001}
+.favbtn.on{color:#d21f46;background:#fff0f3}
+.policy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.policy-card,.review-card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;margin:9px 0}
+.policy-card p,.review-card p{white-space:pre-wrap;color:var(--mu);font-size:.9rem}
+.gallery-strip{display:flex;gap:8px;overflow:auto;margin-top:10px}
+.gallery-strip img{width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer}
+.spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.spec-grid div{background:#f4f7fc;padding:9px;border-radius:10px;font-size:.86rem}
+.starline{color:#c58b22;letter-spacing:2px}
+@media(max-width:620px){.spec-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -324,10 +336,13 @@ html.mo{scrollbar-gutter:stable}
 <div class="bar" id="tabs"></div>
 <div id="grid"></div>
 </main></div>
+<section style="max-width:1180px;margin:12px auto 30px;padding:20px"><div class="eb">CUSTOMER CARE</div><h2 class="sh">راهنمای خرید و خدمات</h2><div id="policyCards" class="policy-grid"><p>در حال دریافت راهنما...</p></div></section>
 <footer>
   <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
     <button class="btn l s" style="border-color:#ffffff55;color:#fff" onclick="supportM()">ثبت تیکت پشتیبانی</button>
     <button class="btn l s" style="border-color:#ffffff55;color:#fff" onclick="myTickets()">پیگیری تیکت‌ها</button>
+    <button class="btn l s" style="border-color:#ffffff55;color:#fff" onclick="showFavorites()">علاقه‌مندی‌ها</button>
+    <button class="btn l s" style="border-color:#ffffff55;color:#fff" onclick="showPolicies()">قوانین و راهنما</button>
     <a id="instagramLink" class="btn l s" style="display:none;border-color:#ffffff55;color:#fff;text-decoration:none" target="_blank" rel="noopener">اینستاگرام فروشگاه</a>
     <a id="supportLink" class="btn l s" style="display:none;border-color:#ffffff55;color:#fff;text-decoration:none" target="_blank" rel="noopener">پشتیبانی مستقیم</a>
   </div>
@@ -377,16 +392,20 @@ x?x.q=Math.min(20,x.q+q):out.push({k,pid:i.pid,s,c,q})});return out}
 /* Cart rows are normalized after the authoritative product list has loaded. */
 
 async function loadStoreProducts(){
-  const {data,error}=await sb.from('ts_store_products').select('id,name,category,description,price,image_url,sizes,colors,active,stock').eq('active',true).order('created_at',{ascending:false});
+  const {data,error}=await sb.from('ts_store_products').select('id,name,category,description,price,image_url,sizes,colors,active,stock,gallery_urls,material,fit,weight,features').eq('active',true).order('created_at',{ascending:false});
   if(error)throw error;
-  P=(data||[]).map(p=>({id:p.id,name:p.name,cat:p.category,desc:p.description||'',price:Number(p.price),img:p.image_url||svg('#3b2314'),sizes:p.sizes||{},colors:Array.isArray(p.colors)?p.colors:[]}));
+  P=(data||[]).map(p=>({id:p.id,name:p.name,cat:p.category,desc:p.description||'',price:Number(p.price),img:p.image_url||svg('#3b2314'),sizes:p.sizes||{},colors:Array.isArray(p.colors)?p.colors:[],gallery:Array.isArray(p.gallery_urls)?p.gallery_urls:[],material:p.material||'',fit:p.fit||'',weight:p.weight||'',features:Array.isArray(p.features)?p.features:[],stock:Number(p.stock||0)}));
   C=normCart(C);sv(K.c,C);
 }
 /* shop */
+let FAVS=new Set();
+async function syncFavorites(){const {data:{user}}=await sb.auth.getUser();if(!user){FAVS=new Set();return}const {data,error}=await sb.from('ts_product_favorites').select('product_id').eq('user_id',user.id);if(!error)FAVS=new Set((data||[]).map(x=>String(x.product_id)))}
+async function toggleFavorite(id,keep=false){const key=String(id),was=FAVS.has(key),{data:{user}}=await sb.auth.getUser();if(!user){toast('برای ذخیره علاقه‌مندی ابتدا وارد حساب شوید');return}const q=was?await sb.from('ts_product_favorites').delete().eq('user_id',user.id).eq('product_id',id):await sb.from('ts_product_favorites').upsert({user_id:user.id,product_id:id});if(q.error)return toast('ذخیره علاقه‌مندی ناموفق بود: '+q.error.message);was?FAVS.delete(key):FAVS.add(key);shop();toast(was?'از علاقه‌مندی حذف شد':'به علاقه‌مندی اضافه شد');if(keep)openP(id)}
+function showFavorites(){const rows=P.filter(p=>FAVS.has(String(p.id)));M(`<h2>علاقه‌مندی‌های من</h2><div class="policy-grid">${rows.map(p=>`<article class="policy-card"><img src="${p.img}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px"><b>${E(p.name)}</b><p>${pr(p.price)}</p><button class="btn l s" onclick="openP('${p.id}')">مشاهده</button><button class="btn l s" onclick="toggleFavorite('${p.id}')">حذف</button></article>`).join('')||'<p>هنوز محصولی ذخیره نکرده‌اید.</p>'}</div>`)}
 function tabs(){$('#tabs').innerHTML=[['all','همه'],...Object.entries(CATS)].map(([k,v])=>`<button class="tab ${cat==k?'on':''}" onclick="cat='${k}';shop()">${v}</button>`).join('')+`<select onchange="SO=this.value;shop()"><option value="new">جدیدترین</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option></select>`;$('#tabs select').value=SO}
 function shop(){tabs();let l=P.filter(p=>(cat=='all'||p.cat==cat)&&(p.name+p.desc).includes(Q));
 if(SO=='lo')l=[...l].sort((a,b)=>a.price-b.price);else if(SO=='hi')l=[...l].sort((a,b)=>b.price-a.price);else l=[...l].reverse();
-$('#grid').innerHTML=l.map(p=>`<div class="card" onclick="openP('${p.id}')">${avail(p)?'':'<span class="badge">ناموجود</span>'}<img src="${p.img}" alt="${E(p.name)}" loading="lazy"><div class="b"><small>${CATS[p.cat]||''}</small><h3>${E(p.name)}</h3><div class="dots">${(p.colors||[]).map(c=>`<i class="dot ${c.a?'':'x'}" style="background:${E(c.h)}" title="${E(c.n)}"></i>`).join('')}</div><div class="pr">${pr(p.price)}</div></div></div>`).join('')||'<p style="grid-column:1/-1;text-align:center;color:var(--mu);padding:40px">محصولی یافت نشد.</p>'}
+$('#grid').innerHTML=l.map(p=>`<div class="card" onclick="openP('${p.id}')"><button class="favbtn ${FAVS.has(String(p.id))?'on':''}" onclick="event.stopPropagation();toggleFavorite('${p.id}')" aria-label="علاقه‌مندی">${FAVS.has(String(p.id))?'♥':'♡'}</button>${avail(p)?'':'<span class="badge">ناموجود</span>'}<img src="${p.img}" alt="${E(p.name)}" loading="lazy"><div class="b"><small>${CATS[p.cat]||''}</small><h3>${E(p.name)}</h3><div class="dots">${(p.colors||[]).map(c=>`<i class="dot ${c.a?'':'x'}" style="background:${E(c.h)}" title="${E(c.n)}"></i>`).join('')}</div><div class="pr">${pr(p.price)}</div></div></div>`).join('')||'<p style="grid-column:1/-1;text-align:center;color:var(--mu);padding:40px">محصولی یافت نشد.</p>'}
 $('#q').oninput=e=>{Q=e.target.value.trim();shop()};
 
 /* modal */
@@ -400,12 +419,22 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains(
 /* block background scroll on iOS Safari; only the modal body may scroll */
 $('#ov').addEventListener('touchmove',e=>{if(!e.target.closest('.mb'))e.preventDefault()},{passive:false});
 let S={};
-function openP(id){const p=prod(id);if(!p)return toast('این محصول پیدا نشد');S={id,s:null,c:null,q:1};const sz=Object.entries(p.sizes||{}).sort((a,b)=>a[0]-b[0]);
-M(`<div class="pv"><img src="${p.img}" alt="${E(p.name)}"><div><small style="color:var(--mu)">${CATS[p.cat]||''}</small><h2>${E(p.name)}</h2><div class="pr" style="font-size:1.2rem">${pr(p.price)}</div><p style="margin:8px 0;color:var(--mu)">${E(p.desc)}</p>
-${sz.length?`<span class="lb">سایز</span><div class="chips">${sz.map(([k,v])=>`<span class="ch ${v?'':'dis'}" ${v?`onclick="pick('s','${k}',this)"`:''}>${fa(k)}</span>`).join('')}</div>`:''}
-${(p.colors||[]).length?`<span class="lb">رنگ</span><div class="chips">${p.colors.map((c,i)=>`<span class="ch ${c.a?'':'dis'}" ${c.a?`onclick="pick('c','${i}',this)"`:''}><i class="sw" style="background:${E(c.h)}"></i>${E(c.n)}</span>`).join('')}</div>`:''}
-<span class="lb">تعداد</span><div class="qty"><button type="button" onclick="sq(-1)" aria-label="کم کردن">−</button><b id="qv">1</b><button type="button" onclick="sq(1)" aria-label="زیاد کردن">+</button></div>
-<div style="margin-top:18px">${avail(p)?'<button type="button" class="btn g" onclick="addC()">افزودن به سبد خرید</button>':'<b style="color:var(--no)">این محصول فعلاً ناموجود است</b>'}</div></div></div>`)}
+function openP(id){
+ const p=prod(id);if(!p)return toast('این محصول پیدا نشد');S={id,s:null,c:null,q:1};const pics=[p.img,...(p.gallery||[])].filter(Boolean),sz=Object.entries(p.sizes||{}).sort((a,b)=>a[0]-b[0]);
+ M(`<div class="pv"><div><img id="productHeroImage" src="${pics[0]}" alt="${E(p.name)}" style="width:100%;border-radius:18px">${pics.length>1?`<div class="gallery-strip">${pics.map((u,i)=>`<img src="${E(u)}" onclick="$('#productHeroImage').src=this.src" alt="نمای ${fa(i+1)}">`).join('')}</div>`:''}</div><div><small style="color:var(--mu)">${CATS[p.cat]||''}</small><h2>${E(p.name)}</h2><div class="pr" style="font-size:1.2rem">${pr(p.price)}</div><button class="btn l s" style="margin:8px 0" onclick="toggleFavorite('${p.id}',true)">${FAVS.has(String(p.id))?'♥ ذخیره‌شده':'♡ افزودن به علاقه‌مندی‌ها'}</button><p style="margin:8px 0;color:var(--mu)">${E(p.desc)}</p>
+ ${sz.length?`<span class="lb">سایز</span><div class="chips">${sz.map(([k,v])=>`<span class="ch ${(+v>0||v===true)?'':'dis'}" ${(+v>0||v===true)?`onclick="pick('s','${k}',this)"`:''}>${fa(k)}</span>`).join('')}</div>`:''}
+ ${(p.colors||[]).length?`<span class="lb">رنگ</span><div class="chips">${p.colors.map((c,i)=>`<span class="ch ${c.a?'':'dis'}" ${c.a?`onclick="pick('c','${i}',this)"`:''}><i class="sw" style="background:${E(c.h)}"></i>${E(c.n)}</span>`).join('')}</div>`:''}
+ <button class="btn l s" style="margin-top:10px" onclick="sizeGuide()">راهنمای انتخاب سایز</button>
+ <div class="spec-grid"><div>جنس: <b>${E(p.material||'ثبت نشده')}</b></div><div>قالب: <b>${E(p.fit||'ثبت نشده')}</b></div><div>وزن: <b>${E(p.weight||'ثبت نشده')}</b></div><div>موجودی: <b>${fa(p.stock||0)}</b></div></div>
+ ${p.features?.length?`<p><b>ویژگی‌ها:</b> ${p.features.map(E).join('، ')}</p>`:''}
+ <span class="lb">تعداد</span><div class="qty"><button type="button" onclick="sq(-1)">−</button><b id="qv">1</b><button type="button" onclick="sq(1)">+</button></div><div style="margin-top:18px">${avail(p)?'<button type="button" class="btn g" onclick="addC()">افزودن به سبد خرید</button>':'<b style="color:var(--no)">این محصول فعلاً ناموجود است</b>'}</div></div></div><section style="margin-top:22px;border-top:1px solid var(--ln);padding-top:14px"><div id="reviewArea">در حال دریافت نظرات...</div></section>`);
+ loadProductReviews(p.id);
+}
+function sizeGuide(){M(`<h2>راهنمای انتخاب سایز</h2><p style="color:var(--mu)">پای خود را روی کاغذ قرار دهید و فاصله پاشنه تا نوک بلندترین انگشت را اندازه بگیرید. هر دو پا را اندازه بگیرید و بر اساس پای بزرگ‌تر انتخاب کنید.</p><article class="policy-card"><b>جدول تقریبی طول پا</b><p>۳۶: ۲۳ سانتی‌متر · ۳۷: ۲۳٫۵ · ۳۸: ۲۴ · ۳۹: ۲۴٫۵ · ۴۰: ۲۵ · ۴۱: ۲۶ · ۴۲: ۲۶٫۵ · ۴۳: ۲۷٫۵ · ۴۴: ۲۸ · ۴۵: ۲۸٫۵ · ۴۶: ۲۹ · ۴۷: ۲۹٫۵</p></article><small>قالب برندها متفاوت است؛ این جدول تقریبی است.</small>`)}
+async function showPolicies(){const {data,error}=await sb.from('ts_store_policies').select('title,body').order('policy_key');M(`<h2>قوانین فروشگاه</h2>${error?'<p>دریافت قوانین ناموفق بود.</p>':(data||[]).map(p=>`<article class="policy-card"><h3>${E(p.title)}</h3><p>${E(p.body)}</p></article>`).join('')}`)}
+async function loadPolicies(){const el=$('#policyCards');if(!el)return;const {data,error}=await sb.from('ts_store_policies').select('title,body').order('policy_key');el.innerHTML=error?'<p>راهنما فعلاً در دسترس نیست.</p>':(data||[]).map(p=>`<article class="policy-card"><h3>${E(p.title)}</h3><p>${E(p.body)}</p></article>`).join('')}
+async function loadProductReviews(id){const area=$('#reviewArea');if(!area)return;const {data,error}=await sb.from('ts_product_reviews').select('id,rating,title,body,created_at').eq('product_id',id).eq('is_approved',true).order('created_at',{ascending:false}).limit(30);if(error){area.textContent='نظرات فعلاً در دسترس نیست.';return}const rows=data||[],avg=rows.length?rows.reduce((n,r)=>n+r.rating,0)/rows.length:0;const {data:{user}}=await sb.auth.getUser();let eligible=false;if(user){const q=await sb.from('ts_store_order_items').select('order_id,ts_store_orders!inner(status,user_id)').eq('product_id',id).eq('ts_store_orders.user_id',user.id).eq('ts_store_orders.status','delivered').limit(1);eligible=!!q.data?.length}area.innerHTML=`<h3>نظرات خریداران</h3><p class="starline">${rows.length?'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg))+' '+avg.toFixed(1)+' از ۵':'هنوز نظری ثبت نشده'}</p>${rows.map(r=>`<article class="review-card"><b class="starline">${'★'.repeat(r.rating)}</b><h4>${E(r.title)}</h4><p>${E(r.body)}</p><small>${new Date(r.created_at).toLocaleDateString('fa-IR')}</small></article>`).join('')}${eligible?`<article class="policy-card"><b>ثبت تجربه خرید</b><select class="f" id="reviewRating"><option value="5">۵ ستاره</option><option value="4">۴ ستاره</option><option value="3">۳ ستاره</option><option value="2">۲ ستاره</option><option value="1">۱ ستاره</option></select><input class="f" id="reviewTitle" maxlength="80" placeholder="عنوان نظر"><textarea class="f" id="reviewBody" maxlength="1000" placeholder="نظر شما"></textarea><button class="btn g s" onclick="submitReview('${id}')">ارسال نظر</button></article>`:user?'<small>ثبت نظر پس از تحویل سفارش فعال می‌شود.</small>':'<small>برای ثبت نظر وارد حساب شوید و پس از تحویل سفارش نظر ثبت کنید.</small>'}`}
+async function submitReview(id){const body=$('#reviewBody')?.value.trim()||'',title=$('#reviewTitle')?.value.trim()||'',rating=Number($('#reviewRating')?.value||5);if(body.length<8)return toast('متن نظر حداقل ۸ نویسه باشد');const {data:{user}}=await sb.auth.getUser();if(!user)return toast('ابتدا وارد حساب شوید');const {error}=await sb.from('ts_product_reviews').insert({product_id:id,user_id:user.id,rating,title,body});if(error)return toast(error.code==='23505'?'برای این محصول قبلاً نظر ثبت کرده‌اید':error.message);toast('نظر برای بررسی مدیر ارسال شد');loadProductReviews(id)}
 function pick(t,v,el){if(el.classList.contains('dis'))return;S[t]=v;el.parentNode.querySelectorAll('.ch').forEach(x=>x.classList.remove('on'));el.classList.add('on')}
 function sq(d){S.q=Math.max(1,Math.min(20,S.q+d));$('#qv').textContent=fa(S.q)}
 function addC(){
@@ -721,7 +750,7 @@ async function myOrders(){
         const lines=byOrder.get(o.id)||[];
         return `<article class="ord">
           <div class="row" style="justify-content:space-between"><b>سفارش #${fa(o.order_number)}</b><small>${new Date(o.created_at).toLocaleString('fa-IR')}</small></div>
-          <p><b>${labels[o.status]||E(o.status)}</b> · ${pr(o.total)}</p>
+          <p><b>${labels[o.status]||E(o.status)}</b> · ${pr(o.total)}${o.tracking_code?`<br>کد رهگیری: <b dir="ltr">${E(o.tracking_code)}</b>`:''}${o.shipping_note?`<br>${E(o.shipping_note)}`:''}</p>
           <p>${lines.map(i=>`${E(i.product_name)} × ${fa(i.quantity)} · ${pr(i.unit_price)}`).join('<br>')||'<small style="color:var(--mu)">جزئیات اقلام برای این سفارش پیدا نشد.</small>'}</p>
           <button class="btn l s" onclick="showMyOrder('${o.id}')">مشاهده فاکتور و اطلاعات پرداخت</button>
         </article>`;
@@ -785,7 +814,7 @@ function checkout(){
 }
 
 initAuth().then(async()=>{
-  try{await loadStoreProducts();shop();cartR()}
+  try{await loadStoreProducts();await syncFavorites();shop();cartR();loadPolicies()}
   catch(e){console.error('Store products could not be loaded',e);$('#grid').innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--no);padding:40px">دریافت محصولات از سرور ناموفق بود. لطفاً بعداً دوباره تلاش کنید.</p>'}
   ui();
   try{
