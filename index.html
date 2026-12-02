@@ -249,6 +249,31 @@ footer{position:relative;z-index:7}
   .hd .cb span{margin-right:4px;padding:0 6px}
 }
 
+/* ===== Product modal / mobile fixes ===== */
+html.mo,body.mo{overflow:hidden}
+html.mo{scrollbar-gutter:stable}
+#ov{overscroll-behavior:contain;padding:14px}
+#md{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+#md .mt{flex:0 0 auto;display:flex;justify-content:flex-end;padding:12px 16px 4px;background:#fff;position:relative;z-index:3}
+#md .mt .x{position:static;width:44px;height:44px;border-radius:50%;background:#eef2f8;color:var(--br);font-size:1.7rem;line-height:1;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+#md .mt .x:hover{background:#e2e8f2}
+#md .mb{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 28px 28px}
+.pv img{display:block}
+@media(max-width:620px){
+  #ov{padding:10px}
+  #md{border-radius:22px}
+  #md .mt{padding:8px 10px 2px}
+  #md .mb{padding:0 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  .pv{gap:14px}
+  .pv img{width:100%;height:auto;max-height:34vh;max-height:34dvh;object-fit:contain;background:#f3f6fb;margin:0 auto}
+  .pv h2{font-size:1.15rem;line-height:1.6}
+  .ch{padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  .qty button{width:38px;height:38px;font-size:1.1rem}
+  .pv .btn.g{width:100%;padding:14px 20px}
+  input.f,select.f,textarea.f{font-size:16px}
+}
+@media print{#md{display:block;overflow:visible;max-height:none!important}#md .mb{overflow:visible;padding:0}#md .mt{display:none!important}html.mo,body.mo{overflow:visible}}
+
 </style>
 </head>
 <body>
@@ -341,10 +366,15 @@ const seed=()=>[
 {id:'s4',name:'ونس چرم کلاسیک',cat:'vans',price:1750000,desc:'ونس چرم با طراحی ساده و شیک، سبک و مناسب استایل خیابانی.',img:svg('#1f3a4d'),sizes:{38:1,39:1,40:1,41:1,42:1},colors:[{n:'سرمه‌ای',h:'#1f3a4d',a:1},{n:'مشکی',h:'#1a1a1a',a:1}]},
 {id:'s5',name:'پوتین چرم مردانه ساق‌بلند',cat:'boots',price:3200000,desc:'پوتین چرم ضد آب با زیره ضدسایش؛ ایده‌آل برای زمستان و کوهنوردی سبک.',img:svg('#4a2c17'),sizes:{41:1,42:1,43:1,44:1,45:0},colors:[{n:'قهوه‌ای',h:'#4a2c17',a:1},{n:'مشکی',h:'#1a1a1a',a:1}]},
 {id:'s6',name:'پوتین چرم زنانه نیم‌ساق',cat:'boots',price:2780000,desc:'پوتین زنانه از چرم نرم با آستر خزدار و زیپ کناری.',img:svg('#2e1a10'),sizes:{36:1,37:1,38:1,39:1,40:1},colors:[{n:'مشکی',h:'#1a1a1a',a:1},{n:'قهوه‌ای',h:'#2e1a10',a:1}]}];
-let P=ld(K.p,null);if(!P){P=seed();sv(K.p,P)}
+let P=ld(K.p,null);if(!Array.isArray(P)){P=seed();sv(K.p,P)}
 let O=ld(K.o,[]),C=ld(K.c,[]),cat='all',Q='',SO='new';
 const prod=id=>P.find(p=>p.id==id);
-const avail=p=>Object.values(p.sizes||{}).some(v=>v)&&(p.colors||[]).some(c=>c.a);
+const avail=p=>{const sz=Object.values(p.sizes||{}),cl=p.colors||[];return(!sz.length||sz.some(v=>+v>0||v===true))&&(!cl.length||cl.some(c=>c&&c.a))};
+/* Normalise the saved cart (old/invalid rows, string vs number keys, duplicate rows) */
+function normCart(a){const out=[];(Array.isArray(a)?a:[]).forEach(i=>{if(!i||!prod(i.pid))return;
+const s=(i.s==null||i.s==='null'||i.s==='')?null:String(i.s),c=(i.c==null||i.c==='null'||i.c==='')?null:String(i.c),q=Math.max(1,Math.min(20,parseInt(i.q,10)||1)),k=i.pid+'|'+(s==null?'':s)+'|'+(c==null?'':c),x=out.find(r=>r.k==k);
+x?x.q=Math.min(20,x.q+q):out.push({k,pid:i.pid,s,c,q})});return out}
+C=normCart(C);sv(K.c,C);
 
 /* shop */
 function tabs(){$('#tabs').innerHTML=[['all','همه'],...Object.entries(CATS)].map(([k,v])=>`<button class="tab ${cat==k?'on':''}" onclick="cat='${k}';shop()">${v}</button>`).join('')+`<select onchange="SO=this.value;shop()"><option value="new">جدیدترین</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option></select>`;$('#tabs select').value=SO}
@@ -354,19 +384,45 @@ $('#grid').innerHTML=l.map(p=>`<div class="card" onclick="openP('${p.id}')">${av
 $('#q').oninput=e=>{Q=e.target.value.trim();shop()};
 
 /* modal */
-const M=h=>{$('#md').innerHTML='<button class="x" onclick="closeM()">×</button>'+h;$('#ov').classList.add('on')};
-const closeM=()=>$('#ov').classList.remove('on');
+const lockS=()=>{document.documentElement.classList.add('mo');document.body.classList.add('mo')};
+const unlockS=()=>{document.documentElement.classList.remove('mo');document.body.classList.remove('mo')};
+const fitM=()=>{$('#md').style.maxHeight=Math.max(240,innerHeight-28)+'px'};
+const M=h=>{$('#md').innerHTML='<div class="mt"><button type="button" class="x" aria-label="بستن" onclick="closeM()">×</button></div><div class="mb" id="mb">'+h+'</div>';$('#ov').classList.add('on');fitM();lockS();$('#mb').scrollTop=0};
+const closeM=()=>{$('#ov').classList.remove('on');unlockS()};
+addEventListener('resize',()=>{if($('#ov').classList.contains('on'))fitM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeM()});
+/* block background scroll on iOS Safari; only the modal body may scroll */
+$('#ov').addEventListener('touchmove',e=>{if(!e.target.closest('.mb'))e.preventDefault()},{passive:false});
 let S={};
-function openP(id){const p=prod(id);S={id,s:null,c:null,q:1};const sz=Object.entries(p.sizes||{}).sort((a,b)=>a[0]-b[0]);
-M(`<div class="pv"><img src="${p.img}"><div><small style="color:var(--mu)">${CATS[p.cat]||''}</small><h2>${E(p.name)}</h2><div class="pr" style="font-size:1.2rem">${pr(p.price)}</div><p style="margin:8px 0;color:var(--mu)">${E(p.desc)}</p>
+function openP(id){const p=prod(id);if(!p)return toast('این محصول پیدا نشد');S={id,s:null,c:null,q:1};const sz=Object.entries(p.sizes||{}).sort((a,b)=>a[0]-b[0]);
+M(`<div class="pv"><img src="${p.img}" alt="${E(p.name)}"><div><small style="color:var(--mu)">${CATS[p.cat]||''}</small><h2>${E(p.name)}</h2><div class="pr" style="font-size:1.2rem">${pr(p.price)}</div><p style="margin:8px 0;color:var(--mu)">${E(p.desc)}</p>
 ${sz.length?`<span class="lb">سایز</span><div class="chips">${sz.map(([k,v])=>`<span class="ch ${v?'':'dis'}" ${v?`onclick="pick('s','${k}',this)"`:''}>${fa(k)}</span>`).join('')}</div>`:''}
 ${(p.colors||[]).length?`<span class="lb">رنگ</span><div class="chips">${p.colors.map((c,i)=>`<span class="ch ${c.a?'':'dis'}" ${c.a?`onclick="pick('c','${i}',this)"`:''}><i class="sw" style="background:${E(c.h)}"></i>${E(c.n)}</span>`).join('')}</div>`:''}
-<span class="lb">تعداد</span><div class="qty"><button onclick="sq(-1)">−</button><b id="sq">1</b><button onclick="sq(1)">+</button></div>
-<div style="margin-top:18px">${avail(p)?'<button class="btn g" onclick="addC()">افزودن به سبد خرید</button>':'<b style="color:var(--no)">این محصول فعلاً ناموجود است</b>'}</div></div></div>`)}
-function pick(t,v,el){S[t]=v;el.parentNode.querySelectorAll('.ch').forEach(x=>x.classList.remove('on'));el.classList.add('on')}
-function sq(d){S.q=Math.max(1,Math.min(20,S.q+d));$('#sq').textContent=fa(S.q)}
-function addC(){const p=prod(S.id);if(Object.keys(p.sizes||{}).length&&!S.s)return toast('لطفاً سایز را انتخاب کنید');if((p.colors||[]).length&&S.c==null)return toast('لطفاً رنگ را انتخاب کنید');
-const k=S.id+'|'+S.s+'|'+S.c,x=C.find(i=>i.k==k);x?x.q+=S.q:C.push({k,pid:S.id,s:S.s,c:S.c,q:S.q});sv(K.c,C);closeM();cartR();cartT(1);toast('به سبد خرید اضافه شد')}
+<span class="lb">تعداد</span><div class="qty"><button type="button" onclick="sq(-1)" aria-label="کم کردن">−</button><b id="qv">1</b><button type="button" onclick="sq(1)" aria-label="زیاد کردن">+</button></div>
+<div style="margin-top:18px">${avail(p)?'<button type="button" class="btn g" onclick="addC()">افزودن به سبد خرید</button>':'<b style="color:var(--no)">این محصول فعلاً ناموجود است</b>'}</div></div></div>`)}
+function pick(t,v,el){if(el.classList.contains('dis'))return;S[t]=v;el.parentNode.querySelectorAll('.ch').forEach(x=>x.classList.remove('on'));el.classList.add('on')}
+function sq(d){S.q=Math.max(1,Math.min(20,S.q+d));$('#qv').textContent=fa(S.q)}
+function addC(){
+  const p=prod(S.id);
+  if(!p)return toast('این محصول دیگر در فروشگاه وجود ندارد');
+  if(!avail(p))return toast('این محصول فعلاً ناموجود است');
+  const sizes=p.sizes||{},cols=p.colors||[],hasS=Object.keys(sizes).length>0,hasC=cols.length>0;
+  if(hasS){
+    if(S.s==null)return toast('لطفاً سایز را انتخاب کنید');
+    if(!(+sizes[S.s]>0||sizes[S.s]===true))return toast('سایز انتخاب‌شده موجود نیست');
+  }
+  if(hasC){
+    if(S.c==null)return toast('لطفاً رنگ را انتخاب کنید');
+    const col=cols[S.c];
+    if(!col||!col.a)return toast('رنگ انتخاب‌شده موجود نیست');
+  }
+  const q=Math.max(1,Math.min(20,parseInt(S.q,10)||1));
+  const s=hasS?String(S.s):null,c=hasC?String(S.c):null,k=p.id+'|'+(s==null?'':s)+'|'+(c==null?'':c);
+  const backup=JSON.stringify(C),x=C.find(i=>i.k==k);
+  if(x)x.q=Math.min(20,(parseInt(x.q,10)||0)+q);else C.push({k,pid:p.id,s,c,q});
+  if(!sv(K.c,C)){C=JSON.parse(backup);cartR();return toast('افزودن به سبد ناموفق بود؛ حافظه مرورگر در دسترس نیست')}
+  closeM();cartR();cartT(1);toast('به سبد خرید اضافه شد');
+}
 
 /* cart */
 const cartT=o=>$('#cart').classList.toggle('on',!!o);
@@ -375,7 +431,7 @@ const total=()=>items().reduce((a,i)=>a+i.p.price*i.q,0);
 function cartR(){const l=items();$('#cn').textContent=$('#cnf').textContent=fa(l.reduce((a,i)=>a+i.q,0));
 $('#ci').innerHTML=l.map(i=>`<div class="ci"><img src="${i.p.img}"><div><b>${E(i.p.name)}</b><br><small>${i.s?'سایز '+fa(i.s):''} ${i.c!=null&&i.p.colors[i.c]?'· '+E(i.p.colors[i.c].n):''}</small><br><span class="pr">${pr(i.p.price*i.q)}</span><div class="qty" style="margin-top:4px"><button onclick="cq('${i.k}',-1)">−</button><b>${fa(i.q)}</b><button onclick="cq('${i.k}',1)">+</button><button onclick="cd('${i.k}')" style="margin-right:6px">🗑</button></div></div></div>`).join('')||'<p style="text-align:center;color:var(--mu);margin-top:40px">سبد خرید شما خالی است</p>';
 $('#cf').innerHTML=l.length?`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span>جمع کل:</span><b class="pr" style="font-size:1.1rem">${pr(total())}</b></div><button class="btn g" style="width:100%" onclick="checkout()">ثبت سفارش و صدور فاکتور</button>`:''}
-function cq(k,d){const i=C.find(x=>x.k==k);i.q=Math.max(1,Math.min(20,i.q+d));sv(K.c,C);cartR()}
+function cq(k,d){const i=C.find(x=>x.k==k);if(!i)return;i.q=Math.max(1,Math.min(20,i.q+d));sv(K.c,C);cartR()}
 function cd(k){C=C.filter(x=>x.k!=k);sv(K.c,C);cartR()}
 function checkout0(){M(`<h2>اطلاعات ارسال</h2><div style="margin-top:12px"><input class="f" id="cn1" placeholder="نام و نام خانوادگی"><input class="f" id="cp" placeholder="شماره تماس (مثلاً 09123456789)" inputmode="tel"><input class="f" id="cc" placeholder="شهر"><textarea class="f" id="ca" rows="3" placeholder="آدرس کامل و کدپستی"></textarea><textarea class="f" id="cx" rows="2" placeholder="توضیحات (اختیاری)"></textarea><div class="row" style="justify-content:space-between"><b>مبلغ قابل پرداخت: ${pr(total())}</b><button class="btn g" onclick="place()">ثبت نهایی سفارش</button></div></div>`)}
 function place(){const v=id=>$('#'+id).value.trim(),n=v('cn1'),ph=v('cp'),a=v('ca'),ct=v('cc');
